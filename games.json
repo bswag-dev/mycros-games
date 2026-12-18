@@ -1,16 +1,5 @@
 [
   {
-    "id": "local:dodge",
-    "title": "Dodge Storm",
-    "url": "games/dodge/index.html",
-    "source": "mine",
-    "description": "A tiny starter game. Slide left and right, dodge the falling blocks, and beat your best score.",
-    "genres": [
-      "Arcade",
-      "Casual"
-    ]
-  },
-  {
     "id": "swingverse",
     "title": "Swingverse",
     "url": "https://swingverse.app/",
