@@ -24,7 +24,7 @@ A streaming-style home screen for browsing and playing my games: ones I made and
   {"id": "space-hop", "title": "Space Hop", "url": "https://example.com/space-hop", "source": "online", "genres": ["Arcade"]}
   ```
 
-Fields: `id` (unique), `title`, `url`, `cover` (image link or path), `description`, `genres` (list), `source` (`mine` or `online`), `openMode` (`embed` to play inside the app, `tab` to open a new tab; default is inside for mine, new tab for online).
+Fields: `id` (unique), `title`, `url`, `cover` (image link or path), `description`, `genres` (list), `collections` (list, e.g. `["Mycroverse"]` puts it in the Mycroverse row), `source` (`mine` or `online`), `openMode` (`embed` to play inside the app, `tab` to open a new tab; default is inside for mine, new tab for online).
 
 Play history, favorites and games added with **+ Add game** are saved in the browser only. Use **Download games.json** in the menu to get a copy to commit.
 

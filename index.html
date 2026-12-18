@@ -81,6 +81,7 @@ main{position:relative;margin-top:-9vh;padding-bottom:60px;z-index:2}
 .tile .info small{margin-left:auto;font-size:11px;opacity:.8}
 .tile .badge{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 7px;border-radius:4px;background:rgba(0,0,0,.55);color:#fff}
 .tile .fav{position:absolute;top:6px;right:8px;color:#ffd54a;font-size:16px;text-shadow:0 1px 4px #000}
+.tile.soon{cursor:default;opacity:.75}.tile.soon:hover{transform:none;box-shadow:none}.tile.soon .gen{opacity:1!important}
 .tile .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent2)}
 .grid{display:flex;flex-wrap:wrap;gap:22px 10px;padding:18px 4vw}
 
@@ -189,7 +190,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('sh
 
 /* sync with games.json in the repo (the shared library). Play history and favorites stay in this browser. */
 const HIDDEN = 'mycros.hidden.v1';
-const META = ['title','url','cover','description','genres','source','openMode'];
+const META = ['title','url','cover','description','genres','source','openMode','collections'];
 const repoFields = g => { const o={id:g.id}; META.forEach(k=>{ if(g[k]!==undefined && g[k]!=='' && !(Array.isArray(g[k])&&!g[k].length)) o[k]=g[k]; }); return o; };
 async function scanFolder(manual){
   try{
@@ -224,7 +225,7 @@ function coverStyle(g){ return g.cover ? `background-image:url('${esc(g.cover)}'
 /* ---------- filtering ---------- */
 function matches(g){
   if(!query) return true;
-  const hay = [g.title, g.description, (g.genres||[]).join(' '), g.source==='mine'?'my made created':'online found'].join(' ').toLowerCase();
+  const hay = [g.title, g.description, (g.genres||[]).join(' '), (g.collections||[]).join(' '), g.source==='mine'?'my made created':'online found'].join(' ').toLowerCase();
   return query.toLowerCase().split(/\s+/).every(w => hay.includes(w));
 }
 const visible = () => games.filter(g => !g.missing && matches(g));
@@ -271,7 +272,8 @@ function tile(g, showBar){
   </div>`;
 }
 function row(title, list, opts={}){
-  if(!list.length) return '';
+  if(!list.length && !opts.placeholder) return '';
+  if(!list.length) return `<section class="row"><h2>${esc(title)}</h2><div class="track-wrap"><div class="track"><div class="tile soon" style="background-image:${genBg(title)}"><div class="gen">${esc(opts.placeholder)}</div></div></div></div></section>`;
   return `<section class="row"><h2>${esc(title)}<small>${list.length}</small></h2>
     <div class="track-wrap"><button class="arrow l" data-scroll="-1">‹</button>
     <div class="track">${list.map(g=>tile(g,opts.bar)).join('')}</div>
@@ -283,7 +285,7 @@ function render(){
   const main = $('#main');
   if(!games.filter(g=>!g.missing).length){
     $('#hero').style.display='none';
-    main.innerHTML = `<div class="empty"><h1>Your game shelf is empty</h1>
+    main.innerHTML = `<div class="empty"><h1>Your Game Shelf Is Empty</h1>
       <p>Ask Claude to add a game, or add one in this browser with <b>+ Add game</b>. Game folders uploaded to <code>games/</code> in the repo show up automatically.</p>
       <button class="primary" id="emptyAdd">+ Add your first game</button></div>`;
     $('#emptyAdd').onclick = () => openEdit();
@@ -300,19 +302,20 @@ function render(){
     heroList = query ? [] : pickHero(l); heroIdx=0; renderHero();
     main.style.marginTop = heroList.length ? '' : '90px';
     html = l.length ? `<section class="row"><h2>${esc(t)}<small>${l.length}</small></h2><div class="grid">${l.map(g=>tile(g)).join('')}</div></section>`
-                    : `<div class="empty" style="padding-top:12vh"><h1>Nothing here yet</h1><p>${query?'No games match that search.':'No games in this list.'}</p></div>`;
+                    : `<div class="empty" style="padding-top:12vh"><h1>Nothing Here Yet</h1><p>${query?'No games match that search.':'No games in this list.'}</p></div>`;
   } else {
     heroList = pickHero(list); renderHero();
     main.style.marginTop = '';
     const recent = list.filter(g=>g.lastPlayed).sort((a,b)=>b.lastPlayed-a.lastPlayed);
     const newest = [...list].sort((a,b)=>(b.added||0)-(a.added||0));
     const most = list.filter(g=>g.plays).sort((a,b)=>b.plays-a.plays);
-    html += row('Continue playing', recent, {bar:true});
-    html += row('My creations', list.filter(g=>g.source==='mine'));
-    html += row('Found online', list.filter(g=>g.source!=='mine'));
+    html += row('Continue Playing', recent, {bar:true});
+    html += row('Mycroverse', list.filter(g=>(g.collections||[]).includes('Mycroverse')), {placeholder:'Coming Soon'});
+    html += row('My Creations', list.filter(g=>g.source==='mine'));
+    html += row('Found Online', list.filter(g=>g.source!=='mine'));
     html += row('Favorites', list.filter(g=>g.favorite));
-    html += row('Recently added', newest.slice(0,20));
-    html += row('Most played', most);
+    html += row('Recently Added', newest.slice(0,20));
+    html += row('Most Played', most);
     const genres = {};
     list.forEach(g => (g.genres||[]).forEach(x => (genres[x] ||= []).push(g)));
     Object.keys(genres).sort((a,b)=>genres[b].length-genres[a].length).forEach(k => html += row(k, genres[k]));
@@ -379,7 +382,7 @@ function openEdit(id){
   pendingCover = null;
   $('#modal').innerHTML = `<button class="close" data-close>✕</button>
   <form class="edit" id="editForm">
-    <h2>${id?'Edit game':'Add a game'}</h2>
+    <h2>${id?'Edit Game':'Add a Game'}</h2>
     <div class="field"><label>Title *</label><input name="title" required value="${esc(g.title)}" placeholder="My Awesome Game"></div>
     <div class="field"><label>Link or file path *</label><input name="url" value="${esc(g.url)}" placeholder="https://example.com/game  or  games/my-game/index.html">
       <div class="hint">Web link, a path relative to this page (like <code>games/space/index.html</code>), or a full local path like <code>file:///C:/Games/space/index.html</code>.</div></div>

@@ -24,7 +24,7 @@
   },
   {
     "id": "aegis",
-    "title": "Aegis",
+    "title": "AEGIS",
     "url": "https://aegis.mnimiy.com/",
     "source": "online",
     "description": "Take flight in one of 27 armored suits, destroy the six relays and close the rift. Also includes city patrol, gate races and free exploration.",
@@ -33,6 +33,6 @@
       "Flying",
       "Exploration"
     ],
-    "cover": "https://aegis.mnimiy.com/poster-ignition.jpg"
+    "cover": "covers/aegis.jpg"
   }
 ]
