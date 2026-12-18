@@ -26,8 +26,16 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.1",
+    "version": "1.2",
     "changes": [
+      {
+        "version": "1.2",
+        "date": "2026-12-18",
+        "notes": [
+          "Radio now has five New York stations: WBGO 88.3 jazz, WKCR 89.9, WFUV 90.7, WNYC 93.9 news and WQXR 105.9 classical",
+          "Station buttons in two rows so every name fits"
+        ]
+      },
       {
         "version": "1.1",
         "date": "2026-12-18",
