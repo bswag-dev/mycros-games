@@ -23,6 +23,22 @@
     "cover": "https://swingverse.app/share.jpg?v=ae3bb2d9f4"
   },
   {
+    "id": "swingverse-remixed",
+    "title": "Swingverse Remixed",
+    "url": "http://localhost:8080/",
+    "source": "mine",
+    "openMode": "tab",
+    "description": "Swingverse with Desmond, Cole and me as playable characters. Plays on my own computer: start Play.cmd in C:\\Games\\Swingverse first.",
+    "genres": [
+      "Action",
+      "Exploration"
+    ],
+    "collections": [
+      "Mycroverse"
+    ],
+    "cover": "covers/swingverse-remixed.jpg"
+  },
+  {
     "id": "aegis",
     "title": "AEGIS",
     "url": "https://aegis.mnimiy.com/",
