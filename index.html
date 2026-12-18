@@ -159,6 +159,7 @@ form.edit h2{margin:0 0 18px}
     <button id="exportBtn">Download games.json</button>
     <button id="importBtn">Import library (JSON)</button>
     <button id="rescanBtn">Reload library from repo</button>
+    <button id="localBtn">Run on my computer</button>
     <button id="helpBtn">Keyboard and controller help</button>
   </div>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -494,6 +495,19 @@ $('#helpBtn').onclick = () => {
    <div>Search<b>/ key</b></div>
    <div>Add a game<b>N key</b></div></div>
   <p class="hint" style="margin-top:20px">The shared library is <code>games.json</code> in the repo. Your own games live in <code>games/</code>, one folder each with an <code>index.html</code>, plus optional <code>cover.png</code> and <code>game.json</code>. Play history, favorites and games added with + Add game stay in this browser.</p></form>`;
+  $('#ov').classList.add('open');
+};
+
+$('#localBtn').onclick = () => {
+  $('#menu').classList.remove('open');
+  $('#modal').innerHTML = `<button class="close" data-close>✕</button><form class="edit"><h2>Run on my computer</h2>
+  <p class="hint">Play Mycros Games on a Windows PC without the website. It needs Python (python.org).</p>
+  <p style="margin:16px 0"><a class="primary" style="text-decoration:none" href="https://github.com/bswag-dev/mycros-games/archive/refs/heads/main.zip" download>⬇ Download Mycros Games (ZIP)</a></p>
+  <ol class="hint" style="line-height:1.8;padding-left:20px">
+   <li>Unzip it anywhere, for example <code>C:\\GAMES\\mycros-games</code>.</li>
+   <li>Double-click <code>start.bat</code>. It opens http://localhost:8000.</li>
+  </ol>
+  <p class="hint" style="margin-top:12px">A ZIP copy does not update itself. For a copy that updates, install Git and run <code>git clone https://github.com/bswag-dev/mycros-games.git</code> instead: <code>start.bat</code> then gets the latest games each time it starts.</p></form>`;
   $('#ov').classList.add('open');
 };
 

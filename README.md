@@ -31,4 +31,4 @@ Play history, favorites and games added with **+ Add game** are saved in the bro
 ## Running it
 
 - **Website:** GitHub Pages, from the `main` branch root. A private repo needs a paid GitHub plan for Pages.
-- **On my computer:** double-click `start.bat` (needs Python). It opens http://localhost:8000.
+- **On my computer:** double-click `start.bat` (needs Python). It opens http://localhost:8000. My laptop copy is at `C:\GAMES\mycros-games`, with a "Mycros Games" shortcut on the desktop. Other PCs: ⋯ menu > **Run on my computer** downloads a ZIP.
