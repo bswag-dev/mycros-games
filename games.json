@@ -104,5 +104,18 @@
       "Racing"
     ],
     "cover": "covers/rally-road-rash.jpg"
+  },
+  {
+    "id": "paper-trails",
+    "title": "Papertrails",
+    "url": "https://paper-trails-d1z.pages.dev/?quality=high",
+    "source": "online",
+    "openMode": "embed",
+    "description": "Walk a paper traveller across an endless pop-up book: villages, forests, rivers, snow and desert, day and night. Full-quality version. Stick or WASD to walk, hold A or Shift to run, Y or Tab for the atlas map, X or N for night. Papertrails is by Shikhar (xikhar), MIT licensed, with controller support added for Mycros Games.",
+    "genres": [
+      "Exploration",
+      "Adventure"
+    ],
+    "cover": "covers/paper-trails.jpg"
   }
 ]
