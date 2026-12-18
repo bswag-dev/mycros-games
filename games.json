@@ -88,5 +88,16 @@
     "collections": [
       "Mycroverse"
     ]
+  },
+  {
+    "id": "rally-road-rash",
+    "title": "Rally Road Rash - Off-Road Championship",
+    "url": "https://sandscape.app/play?g=3UpDloEh",
+    "source": "online",
+    "description": "An off-road racing game made by ElBernito on Sandscape.",
+    "genres": [
+      "Racing"
+    ],
+    "cover": "covers/rally-road-rash.jpg"
   }
 ]
