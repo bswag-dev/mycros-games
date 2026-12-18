@@ -14,12 +14,25 @@
     "id": "swingverse",
     "title": "Swingverse",
     "url": "https://swingverse.app/",
-    "source": "online"
+    "source": "online",
+    "description": "Swing between towers through a painted city at sunset. Explore freely, or race the clock.",
+    "genres": [
+      "Action",
+      "Exploration"
+    ],
+    "cover": "https://swingverse.app/share.jpg?v=ae3bb2d9f4"
   },
   {
     "id": "aegis",
     "title": "Aegis",
     "url": "https://aegis.mnimiy.com/",
-    "source": "online"
+    "source": "online",
+    "description": "Take flight in one of 27 armored suits, destroy the six relays and close the rift. Also includes city patrol, gate races and free exploration.",
+    "genres": [
+      "Action",
+      "Flying",
+      "Exploration"
+    ],
+    "cover": "https://aegis.mnimiy.com/poster-ignition.jpg"
   }
 ]
