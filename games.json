@@ -9,5 +9,17 @@
       "Arcade",
       "Casual"
     ]
+  },
+  {
+    "id": "swingverse",
+    "title": "Swingverse",
+    "url": "https://swingverse.app/",
+    "source": "online"
+  },
+  {
+    "id": "aegis",
+    "title": "Aegis",
+    "url": "https://aegis.mnimiy.com/",
+    "source": "online"
   }
 ]
