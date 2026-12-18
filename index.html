@@ -103,6 +103,13 @@ main{position:relative;margin-top:-9vh;padding-bottom:60px;z-index:2}
 .d-body h2{font-size:34px;margin:0 0 12px}
 .d-body p{color:var(--muted);line-height:1.6}
 .d-acts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.d-news{margin:18px 0 20px}
+.d-news h3{font-size:15px;margin:0 0 10px}
+.d-news .ver{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-bottom:12px}
+.d-news .ver:first-of-type{border-left-color:#8b5cf6}
+.d-news .ver b{font-size:14px}
+.d-news .ver span{color:var(--muted);font-size:12px;margin-left:8px}
+.d-news ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.55}
 .d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
 .d-grid b{display:block;color:var(--text);font-size:14px;margin-top:2px;word-break:break-all}
 form.edit{padding:28px 32px}
@@ -190,7 +197,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('sh
 
 /* sync with games.json in the repo (the shared library). Play history and favorites stay in this browser. */
 const HIDDEN = 'mycros.hidden.v1';
-const META = ['title','url','cover','description','genres','source','openMode','collections'];
+const META = ['title','url','cover','description','genres','source','openMode','collections','version','changes'];
 const repoFields = g => { const o={id:g.id}; META.forEach(k=>{ if(g[k]!==undefined && g[k]!=='' && !(Array.isArray(g[k])&&!g[k].length)) o[k]=g[k]; }); return o; };
 async function scanFolder(manual){
   try{
@@ -349,12 +356,20 @@ $('#pFull').onclick = () => $('#player').requestFullscreen?.();
 
 /* ---------- details modal ---------- */
 function fmt(t){ return t ? new Date(t).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}) : 'Never'; }
+// What's new: each version's changes, newest first. In games.json:
+// "changes": [{"version":"1.1","date":"2026-12-18","notes":["..."]}]
+function newsOf(g){
+  const list = Array.isArray(g.changes) ? g.changes : [];
+  if(!list.length) return '';
+  return `<div class="d-news"><h3>What's new</h3>${list.map(c=>`<div class="ver"><b>Version ${esc(c.version)}</b>${c.date?`<span>${esc(new Date(c.date+'T12:00').toLocaleDateString([], {dateStyle:'medium'}))}</span>`:''}
+    <ul>${(c.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
 function openInfo(id){
   const g = byId(id); if(!g) return;
   $('#modal').innerHTML = `<button class="close" data-close>✕</button>
     <div class="d-hero" style="${coverStyle(g)}">${g.cover?'':`<div class="gen">${esc(g.title)}</div>`}</div>
     <div class="d-body">
-      <div class="meta">${srcPill(g)}${(g.genres||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>
+      <div class="meta">${srcPill(g)}${g.version?`<span class="pill">Version ${esc(g.version)}</span>`:''}${(g.genres||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>
       <h2>${esc(g.title)}</h2>
       <div class="d-acts">
         <button class="primary" data-play="${g.id}">▶ Play</button>
@@ -363,6 +378,7 @@ function openInfo(id){
         <button class="danger" data-del="${g.id}">Delete</button>
       </div>
       <p>${esc(g.description||'No description yet.')}</p>
+      ${newsOf(g)}
       <div class="d-grid">
         <div>Times played<b>${g.plays||0}</b></div>
         <div>Last played<b>${fmt(g.lastPlayed)}</b></div>

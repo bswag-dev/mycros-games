@@ -28,7 +28,7 @@
     "url": "http://localhost:8080/",
     "source": "mine",
     "openMode": "tab",
-    "description": "Swingverse with Desmond, Cole and me as playable characters. Plays on my own computer: start Play.cmd in C:\\Games\\Swingverse first.",
+    "description": "Swingverse with Desmond, Cole and me as playable characters. Plays on my own computer: start Play.cmd in its folder first. Update.cmd gets the newest version.",
     "genres": [
       "Action",
       "Exploration"
@@ -36,7 +36,30 @@
     "collections": [
       "Mycroverse"
     ],
-    "cover": "covers/swingverse-remixed.jpg"
+    "cover": "covers/swingverse-remixed.jpg",
+    "version": "1.1",
+    "changes": [
+      {
+        "version": "1.1",
+        "date": "2026-12-18",
+        "notes": [
+          "Removed the Contribute, Discord, RenderBoy and earthtojake links from the pause menu",
+          "Removed the Discord and Made with RenderBoy badges in the corner",
+          "Removed the multiplayer button",
+          "Added Update.cmd to get each new version"
+        ]
+      },
+      {
+        "version": "1.0",
+        "date": "2026-12-18",
+        "notes": [
+          "Desmond in his space suit, purple hood, jetpack and rocket badge",
+          "Cole in his hero suit, red cape and gold C badge",
+          "Desi as a playable character",
+          "Kid faces and Cole's tousled hair, matched to the concept art"
+        ]
+      }
+    ]
   },
   {
     "id": "aegis",
