@@ -73,5 +73,20 @@
       "Exploration"
     ],
     "cover": "covers/aegis.jpg"
+  },
+  {
+    "id": "local:bop-rush",
+    "title": "Bop Rush III",
+    "url": "games/bop-rush/index.html",
+    "source": "mine",
+    "cover": "games/bop-rush/cover.jpg",
+    "description": "Ride through five worlds, rescue the hatchlings, collect gems and take on the bosses. Play solo or with 2 players. Arrows to move, Space to jump, X for action, R for rush.",
+    "genres": [
+      "Action",
+      "Platformer"
+    ],
+    "collections": [
+      "Mycroverse"
+    ]
   }
 ]
