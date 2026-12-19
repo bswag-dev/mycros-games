@@ -200,6 +200,14 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
 .qm-av{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:var(--muted);font-weight:600;font-size:12px;padding:0;outline:none}
 .qm-av span{width:58px;height:58px;border-radius:50%;background:#333 center/cover;border:2px solid var(--line)}
 .qm-av.cur{color:var(--text)}
+.qm-av small{font-weight:500;font-size:11px;color:var(--muted)}
+.pt{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.pt th,.pt td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.pt th:first-child,.pt td:first-child{text-align:left}
+.pt th{color:var(--muted);font-weight:600}
+.pt td.z{color:var(--muted)}
+.pt .who{display:flex;align-items:center;gap:10px}
+.pt .who span{width:30px;height:30px;border-radius:50%;background:center/cover}
 .qm-av.cur span{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--muted)}
 .qm-av:focus span,.qm-av:hover span{box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--accent2)}
 .qm-av:focus,.qm-av:hover{color:var(--accent2)}
@@ -442,10 +450,12 @@ function play(id){
   if(!g.url){ toast('This game has no link yet. Edit it to add one.'); openEdit(id); return; }
   g.plays = (g.plays||0)+1; g.lastPlayed = Date.now(); save();
   const mode = g.openMode || (g.source==='mine' ? 'embed' : 'tab');
-  if(mode==='tab'){ window.open(g.url, '_blank', 'noopener'); render(); return; }
+  const url = g.personParam ? g.url + (g.url.includes('?')?'&':'?') + g.personParam + '=' + profile : g.url;
+  startTime(g.id, mode==='tab');
+  if(mode==='tab'){ window.open(url, '_blank', 'noopener'); render(); return; }
   $('#pTitle').textContent = g.title;
   $('#pNote').textContent = /^https?:/i.test(g.url) ? 'Blank screen? The site blocks embedding. Use "Open in new tab".' : '';
-  $('#pFrame').src = g.personParam ? g.url + (g.url.includes('?')?'&':'?') + g.personParam + '=' + profile : g.url;
+  $('#pFrame').src = url;
   $('#player').dataset.id = g.id;
   $('#player').classList.add('open');
   $('#player').dataset.url = g.url;
@@ -453,6 +463,7 @@ function play(id){
   setTimeout(()=>{ if(!qmOpen()) try{ $('#pFrame').focus(); }catch{} }, 300);
 }
 function closePlayer(){
+  endTime();
   $('#player').classList.remove('open'); $('#pFrame').src='about:blank';
   if(document.fullscreenElement) document.exitFullscreen();
   render();
@@ -891,14 +902,15 @@ const ICON = {
   sound:'<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/>',
   tree:'<path d="M12 2.5l5 6.5h-2.5l4.5 5.5h-2.5l4 5H3.5l4-5H5l4.5-5.5H7zM10.5 19.5h3V22h-3z"/>',
   pad:'<path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14 13h-4l-1.8 2A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3"/>',
-  back:'<path d="M9 6l-6 6 6 6M3 12h18"/>'
+  back:'<path d="M9 6l-6 6 6 6M3 12h18"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 const qmOpen = () => $('#qm').classList.contains('open');
 const inGame = () => $('#player').classList.contains('open');
 function avatar(x){ return `<span style="background-image:url('${x.pic}')"></span>`; }
 function renderPf(){ const x = curProfile(); const b = $('#pfBtn'); b.style.backgroundImage = `url('${x.pic}')`; b.title = `${x.name} · Quick menu`; }
 function renderQm(){
-  $('#qmProfiles').innerHTML = PROFILES.map(x => `<button class="qm-av${x.id===profile?' cur':''}" data-prof="${x.id}">${avatar(x)}${esc(x.name)}</button>`).join('');
+  $('#qmProfiles').innerHTML = PROFILES.map(x => `<button class="qm-av${x.id===profile?' cur':''}" data-prof="${x.id}">${avatar(x)}${esc(x.name)}<small>${fmtTime(daySecs(x.id))} today</small></button>`).join('');
   const playing = inGame() ? $('#player').dataset.id : null;
   const list = games.filter(g=>!g.missing).sort((a,b) => (b.id===playing)-(a.id===playing) || (b.lastPlayed||0)-(a.lastPlayed||0));
   $('#qmGames').innerHTML = list.map(g => `<button class="qm-g" data-qplay="${esc(g.id)}" style="${coverStyle(g)}">${g.id===playing?'<b>Playing</b>':''}<em>${esc(g.title)}</em></button>`).join('');
@@ -906,7 +918,8 @@ function renderQm(){
   $('#qmBtns').innerHTML = (inGame() ? btn('exit','Exit game','exit','main') : btn('home','Home','home','main'))
     + btn('full', document.fullscreenElement ? 'Leave full screen' : 'Full screen', 'full')
     + btn('sound', soundOn ? 'Sounds off' : 'Sounds on', 'sound')
-    + btn('xmas', document.body.classList.contains('xmas') ? 'Christmas off' : 'Christmas on', 'tree');
+    + btn('xmas', document.body.classList.contains('xmas') ? 'Christmas off' : 'Christmas on', 'tree')
+    + btn('time', 'Play time', 'clock');
   const d = new Date(); $('#qmClock').textContent = d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
 }
 let qmReturn = null;
@@ -928,7 +941,7 @@ setInterval(() => { if(qmOpen()) $('#qmClock').textContent = new Date().toLocale
 function setProfile(id){
   if(id === profile) return;
   save();
-  profile = id; localStorage.setItem('mycros.profile', id);
+  tickTime(); profile = id; localStorage.setItem('mycros.profile', id); if(timeSess) timeSess.profile = id;
   applyStats(); renderPf(); render();
   toast(`Switched to ${curProfile().name}`);
 }
@@ -945,6 +958,7 @@ $('#qm').addEventListener('click', e => {
   if(k==='home'){ $('#qm').classList.remove('open'); view='home'; query=''; $('#q').value=''; render(); scrollTo({top:0}); return; }
   if(k==='full'){ toggleFs(); setTimeout(()=>{ renderQm(); $('#qmBtns [data-q="full"]').focus(); }, 300); return; }
   if(k==='sound'){ setSound(!soundOn); renderQm(); $('#qmBtns [data-q="sound"]').focus(); return; }
+  if(k==='time'){ $('#qm').classList.remove('open'); openTime(); return; }
   if(k==='xmas'){ setXmas(!document.body.classList.contains('xmas')); renderQm(); $('#qmBtns [data-q="xmas"]').focus(); return; }
   if(k==='pad'){ $('#qm').classList.remove('open'); if(inGame()) closePlayer(); $('#padTestBtn').click(); return; }
   if(k==='close') closeQm();
@@ -968,6 +982,60 @@ function qmPad(hit){
   if(t){ sfx('move'); t.focus(); t.scrollIntoView({block:'nearest', inline:'nearest'}); }
   if(hit('A')) cur.click();
   if(hit('B')) closeQm();
+}
+
+/* ---------- play time per profile per day ---------- */
+/* Games inside the app count while this page is on screen. Games in a new tab count
+   while this page is in the background, until you come back to it (an estimate, capped at 4 hours). */
+const TIMEKEY = 'mycros.time.v1';
+let timeSess = null;
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function timeLog(){ try { return JSON.parse(localStorage.getItem(TIMEKEY)) || {}; } catch { return {}; } }
+function addTime(prof, id, secs){
+  if(secs <= 0) return;
+  const t = timeLog(), d = dayKey();
+  ((t[prof] ||= {})[d] ||= {})[id] = (t[prof][d][id] || 0) + secs;
+  localStorage.setItem(TIMEKEY, JSON.stringify(t));
+}
+function tickTime(){
+  if(!timeSess) return;
+  const now = Date.now(), secs = Math.round((now - timeSess.last) / 1000);
+  const counts = timeSess.tab ? !timeSess.vis : timeSess.vis;
+  if(counts){
+    const room = timeSess.tab ? Math.max(0, 4*3600 - timeSess.total) : secs;
+    const add = Math.min(secs, room); addTime(timeSess.profile, timeSess.id, add); timeSess.total += add;
+  }
+  timeSess.last = now; timeSess.vis = document.visibilityState === 'visible';
+}
+function startTime(id, tab){ endTime(); timeSess = {id, tab, profile, last: Date.now(), vis: document.visibilityState === 'visible', total: 0}; }
+function endTime(){ tickTime(); timeSess = null; }
+document.addEventListener('visibilitychange', () => {
+  tickTime();
+  if(timeSess && timeSess.tab && document.visibilityState === 'visible') endTime(); // back from a new-tab game
+});
+addEventListener('pagehide', tickTime);
+setInterval(tickTime, 15000);
+const daySecs = (prof, d = dayKey()) => { tickTime(); return Object.values(timeLog()[prof]?.[d] || {}).reduce((a,b)=>a+b, 0); };
+const fmtTime = s => { const m = Math.floor(s/60); return m < 60 ? `${m}m` : `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`; };
+function openTime(){
+  tickTime();
+  const t = timeLog(), days = [];
+  for(let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d); }
+  const head = days.map((d,i) => `<th>${i===6 ? 'Today' : d.toLocaleDateString([], {weekday:'short', month:'numeric', day:'numeric'})}</th>`).join('');
+  const rows = PROFILES.map(x => {
+    let week = 0;
+    const cells = days.map(d => { const s = daySecs(x.id, dayKey(d)); week += s; return `<td class="${s<60?'z':''}">${fmtTime(s)}</td>`; }).join('');
+    return `<tr><td><span class="who"><span style="background-image:url('${x.pic}')"></span>${esc(x.name)}</span></td>${cells}<td><b>${fmtTime(week)}</b></td></tr>`;
+  }).join('');
+  const today = PROFILES.map(x => {
+    const g = Object.entries(t[x.id]?.[dayKey()] || {}).filter(([,s]) => s >= 60).sort((a,b) => b[1]-a[1]);
+    return g.length ? `<tr><td>${esc(x.name)}</td><td style="text-align:left">${g.map(([id,s]) => `${esc(byId(id)?.title || id)} ${fmtTime(s)}`).join(' · ')}</td></tr>` : '';
+  }).join('');
+  $('#modal').innerHTML = `<button class="close" data-close>✕</button><form class="edit" style="max-width:none"><h2>Play time</h2>
+    <table class="pt"><tr><th>Who</th>${head}<th>7 days</th></tr>${rows}</table>
+    ${today ? `<h3 style="margin:26px 0 0;font-size:16px">Today by game</h3><table class="pt">${today}</table>` : ''}
+    <p class="hint" style="margin-top:18px">Counted in this browser only. Games that open inside Mycros Games count while they are on screen. Games that open in a new tab count until you come back here, up to 4 hours.</p></form>`;
+  $('#ov').classList.add('open');
 }
 
 /* ---------- start ---------- */
