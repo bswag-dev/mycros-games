@@ -472,13 +472,14 @@ function render(){
     const recent = list.filter(g=>g.lastPlayed).sort((a,b)=>b.lastPlayed-a.lastPlayed);
     const newest = [...list].sort((a,b)=>(b.added||0)-(a.added||0));
     const most = list.filter(g=>g.plays).sort((a,b)=>b.plays-a.plays);
-    html += row('Continue Playing', recent, {bar:true});
     html += row('Mycroverse', list.filter(g=>(g.collections||[]).includes('Mycroverse')), {placeholder:'Coming Soon'});
-    html += row('My Creations', list.filter(g=>g.source==='mine'));
-    html += row('Found Online', list.filter(g=>g.source!=='mine'));
     html += row('Favorites', list.filter(g=>g.favorite));
+    html += row('Continue Playing', recent, {bar:true});
     html += row('Recently Added', newest.slice(0,20));
     html += row('Most Played', most);
+    html += row('Found Online', list.filter(g=>g.source!=='mine'));
+    const all = [...list].sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+    html += `<section class="row"><h2>All<small>${all.length}</small></h2><div class="grid">${all.map(g=>tile(g)).join('')}</div></section>`;
   }
   main.innerHTML = html;
 }
