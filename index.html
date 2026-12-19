@@ -190,34 +190,34 @@ body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
 body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
 @media (max-width:760px){nav{display:none}.two{grid-template-columns:1fr}.hero-content{bottom:22%}}
 
-/* profiles + quick menu (Switch style) */
-.pfbtn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.7);color:#fff;font-weight:800;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
-.qm{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+/* profiles + quick menu (Switch style, in the app's own colors) */
+.pfbtn{width:34px;height:34px;border-radius:50%;border:2px solid var(--accent2);cursor:pointer;padding:0;background:#333 center/cover}
+.qm{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:rgba(5,6,12,.6);backdrop-filter:blur(6px)}
 .qm.open{display:flex}
-.qm-box{width:min(1180px,94vw);background:#ebebeb;color:#333;border-radius:18px;padding:26px 34px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:inherit}
+.qm-box{width:min(1180px,94vw);background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:26px 34px 30px;box-shadow:var(--shadow)}
 .qm-top{display:flex;align-items:flex-start;justify-content:space-between}
-.qm-profiles{display:flex;gap:16px}
-.qm-av{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;cursor:pointer;color:#555;font-weight:600;font-size:12px;font-family:inherit;padding:0;outline:none}
-.qm-av span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.qm-av.cur span{box-shadow:0 0 0 3px #ebebeb,0 0 0 6px #888}
-.qm-av:focus span,.qm-av:hover span{box-shadow:0 0 0 3px #ebebeb,0 0 0 6px #2ec4c4}
-.qm-clock{font-size:22px;font-weight:600;color:#444}
-.qm-games{display:flex;gap:14px;margin:20px 0 0;overflow-x:auto;padding:10px 8px 40px;scrollbar-width:none}
+.qm-profiles{display:flex;gap:18px}
+.qm-av{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:var(--muted);font-weight:600;font-size:12px;padding:0;outline:none}
+.qm-av span{width:58px;height:58px;border-radius:50%;background:#333 center/cover;border:2px solid var(--line)}
+.qm-av.cur{color:var(--text)}
+.qm-av.cur span{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--muted)}
+.qm-av:focus span,.qm-av:hover span{box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--accent2)}
+.qm-av:focus,.qm-av:hover{color:var(--accent2)}
+.qm-clock{font-size:22px;font-weight:600;color:var(--text)}
+.qm-games{display:flex;gap:16px;margin:20px 0 0;overflow-x:auto;padding:10px 8px 40px;scrollbar-width:none}
 .qm-games::-webkit-scrollbar{display:none}
-.qm-g{flex:0 0 auto;width:200px;aspect-ratio:1;border:0;border-radius:4px;background:#ddd center/cover;cursor:pointer;position:relative;outline:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.qm-g:focus,.qm-g:hover{box-shadow:0 0 0 4px #ebebeb,0 0 0 8px #2ec4c4}
-.qm-g em{position:absolute;left:0;right:0;bottom:-30px;font-weight:600;font-size:14px;font-style:normal;color:#2a9d9d;text-align:center;opacity:0;white-space:nowrap}
+.qm-g{flex:0 0 auto;width:200px;aspect-ratio:1;border:0;border-radius:10px;background:var(--card) center/cover;cursor:pointer;position:relative;outline:none;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s}
+.qm-g:focus,.qm-g:hover{transform:scale(1.04);box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--accent2),0 10px 30px rgba(0,212,255,.25)}
+.qm-g em{position:absolute;left:0;right:0;bottom:-30px;font-weight:600;font-size:14px;font-style:normal;color:var(--accent2);text-align:center;opacity:0;white-space:nowrap}
 .qm-g:focus em,.qm-g:hover em{opacity:1}
-.qm-g b{position:absolute;top:8px;left:8px;background:#e60012;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px}
-.qm-btns{display:flex;justify-content:center;gap:18px;margin-top:6px}
-.qm-b{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;outline:none;font-weight:600;font-size:13px;font-family:inherit;color:transparent;width:86px;padding:0}
-.qm-b i{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.qm-b svg{width:26px;height:26px;fill:none;stroke:#555;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.qm-b.red i{background:#e60012}.qm-b.red svg{stroke:#fff}
-.qm-b:focus,.qm-b:hover{color:#2a9d9d}
-.qm-b:focus i,.qm-b:hover i{box-shadow:0 0 0 3px #ebebeb,0 0 0 6px #2ec4c4}
-.qm-foot{display:flex;justify-content:flex-end;gap:22px;border-top:1px solid #ccc;margin-top:18px;padding-top:12px;font-size:14px;color:#555}
-.qm-foot b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#555;color:#fff;font-size:12px;margin-right:6px}
+.qm-g b{position:absolute;top:8px;left:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-size:11px;padding:3px 9px;border-radius:10px}
+.qm-btns{display:flex;justify-content:center;gap:22px;margin-top:6px}
+.qm-b{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;outline:none;font-weight:600;font-size:13px;color:transparent;width:92px;padding:0}
+.qm-b i{width:58px;height:58px;border-radius:50%;background:rgba(127,127,160,.15);border:1px solid var(--line);display:grid;place-items:center}
+.qm-b svg{width:26px;height:26px;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qm-b.main i{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0}.qm-b.main svg{stroke:#fff}
+.qm-b:focus,.qm-b:hover{color:var(--accent2)}
+.qm-b:focus i,.qm-b:hover i{box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--accent2)}
 </style>
 </head>
 <body>
@@ -271,7 +271,6 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
   <div class="qm-top"><div class="qm-profiles" id="qmProfiles"></div><div class="qm-clock" id="qmClock"></div></div>
   <div class="qm-games" id="qmGames"></div>
   <div class="qm-btns" id="qmBtns"></div>
-  <div class="qm-foot"><span><b>B</b>Back</span><span><b>A</b>OK</span></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <canvas id="snow"></canvas>
@@ -283,7 +282,7 @@ const $ = s => document.querySelector(s);
 let games = [];
 let view = 'home', query = '';
 const load = () => { try { games = JSON.parse(localStorage.getItem(KEY)) || []; } catch { games = []; } };
-const PROFILES = [{id:'desi',name:'Desi',ini:'D',color:'#2f7cf6'},{id:'desmond',name:'Desmond',ini:'DM',color:'#8e44ec'},{id:'cole',name:'Cole',ini:'C',color:'#22a85a'}];
+const PROFILES = [{id:'desi',name:'Desi',pic:'avatars/desi.jpg'},{id:'desmond',name:'Desmond',pic:'avatars/desmond.jpg'},{id:'cole',name:'Cole',pic:'avatars/cole.jpg'}];
 let profile = PROFILES.some(x=>x.id===localStorage.getItem('mycros.profile')) ? localStorage.getItem('mycros.profile') : 'desi';
 const statKey = () => 'mycros.stats.' + profile;
 const curProfile = () => PROFILES.find(x=>x.id===profile);
@@ -746,6 +745,10 @@ function hatDir(axes){
 }
 let padTest = null;
 function padLoop(){
+  try { padStep(); } catch(e) { console.error(e); }
+  requestAnimationFrame(padLoop);
+}
+function padStep(){
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
   for(const p of pads){
     const ax = p.axes[0]||0, ay = p.axes[1]||0, b = i => p.buttons[i]?.pressed || (p.buttons[i]?.value||0) > .5;
@@ -800,7 +803,6 @@ function padLoop(){
     if(padTest) padTest(p);
     padPrev[p.index] = state;
   }
-  requestAnimationFrame(padLoop);
 }
 let padCount = 0;
 function updateBt(){
@@ -887,26 +889,24 @@ const ICON = {
   home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   sound:'<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/>',
-  snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  tree:'<path d="M12 2.5l5 6.5h-2.5l4.5 5.5h-2.5l4 5H3.5l4-5H5l4.5-5.5H7zM10.5 19.5h3V22h-3z"/>',
   pad:'<path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14 13h-4l-1.8 2A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3"/>',
   back:'<path d="M9 6l-6 6 6 6M3 12h18"/>'
 };
 const qmOpen = () => $('#qm').classList.contains('open');
 const inGame = () => $('#player').classList.contains('open');
-function avatar(x){ return `<span style="background:${x.color}">${x.ini}</span>`; }
-function renderPf(){ const x = curProfile(); const b = $('#pfBtn'); b.style.background = x.color; b.textContent = x.ini; b.title = `${x.name} · Quick menu`; }
+function avatar(x){ return `<span style="background-image:url('${x.pic}')"></span>`; }
+function renderPf(){ const x = curProfile(); const b = $('#pfBtn'); b.style.backgroundImage = `url('${x.pic}')`; b.title = `${x.name} · Quick menu`; }
 function renderQm(){
   $('#qmProfiles').innerHTML = PROFILES.map(x => `<button class="qm-av${x.id===profile?' cur':''}" data-prof="${x.id}">${avatar(x)}${esc(x.name)}</button>`).join('');
   const playing = inGame() ? $('#player').dataset.id : null;
   const list = games.filter(g=>!g.missing).sort((a,b) => (b.id===playing)-(a.id===playing) || (b.lastPlayed||0)-(a.lastPlayed||0));
   $('#qmGames').innerHTML = list.map(g => `<button class="qm-g" data-qplay="${esc(g.id)}" style="${coverStyle(g)}">${g.id===playing?'<b>Playing</b>':''}<em>${esc(g.title)}</em></button>`).join('');
   const btn = (k, label, icon, cls='') => `<button class="qm-b ${cls}" data-q="${k}"><i><svg viewBox="0 0 24 24">${ICON[icon]}</svg></i>${label}</button>`;
-  $('#qmBtns').innerHTML = (inGame() ? btn('exit','Exit game','exit','red') : btn('home','Home','home','red'))
+  $('#qmBtns').innerHTML = (inGame() ? btn('exit','Exit game','exit','main') : btn('home','Home','home','main'))
     + btn('full', document.fullscreenElement ? 'Leave full screen' : 'Full screen', 'full')
     + btn('sound', soundOn ? 'Sounds off' : 'Sounds on', 'sound')
-    + btn('xmas', document.body.classList.contains('xmas') ? 'Christmas off' : 'Christmas on', 'snow')
-    + btn('pad', 'Controller test', 'pad')
-    + btn('close', inGame() ? 'Back to game' : 'Close', 'back');
+    + btn('xmas', document.body.classList.contains('xmas') ? 'Christmas off' : 'Christmas on', 'tree');
   const d = new Date(); $('#qmClock').textContent = d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
 }
 let qmReturn = null;
