@@ -208,7 +208,30 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
 .pt td.z{color:var(--muted)}
 .pt .who{display:flex;align-items:center;gap:10px}
 .pt .who span{width:30px;height:30px;border-radius:50%;background:center/cover}
-.qm-av.cur span{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--muted)}
+.qm-av{position:relative;z-index:0}
+.qm-av span{position:relative}
+.qm-av.cur span{box-shadow:0 0 0 3px var(--bg2);border-color:transparent}
+.qm-av.cur span::before,.pfbtn::before{content:"";position:absolute;inset:-8px;border-radius:50%;z-index:-1;background:linear-gradient(90deg,var(--accent),var(--accent2),#b98bff,var(--accent));background-size:300% 100%;animation:logoShift 9s ease-in-out infinite,ringGlow 4.5s ease-in-out infinite}
+@keyframes ringGlow{0%,100%{box-shadow:0 0 0 rgba(123,92,255,0)}50%{box-shadow:0 0 14px rgba(123,92,255,.6)}}
+.pfbtn{position:relative;z-index:0;border:0!important;background:none}
+.pfbtn span{position:absolute;inset:0;border-radius:50%;background:#333 center/cover;box-shadow:0 0 0 2px var(--bg2)}
+.pfbtn::before{inset:-4px}
+/* now-playing bar */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:150;display:none;align-items:center;gap:14px;padding:10px 24px;background:rgba(18,20,42,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+body.music .mbar{display:flex}
+body.music{padding-bottom:76px}
+.mbar img{width:52px;height:52px;border-radius:8px;object-fit:cover}
+.mbar .np{min-width:0;flex:0 1 320px}
+.mbar .np b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .np span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .ctl{display:flex;gap:10px;margin:0 auto}
+.mbar .ctl .qm-mc.big{width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:0}
+.mbar .ctl .qm-mc.big svg{fill:#fff}
+.mbar .prog{position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}
+.mbar .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.mbar .tm{font-size:12px;color:var(--muted);flex:0 0 320px;text-align:right}
+.player.open ~ .mbar{display:none}
+body.light .mbar{background:rgba(255,255,255,.92)}
 .qm-av:focus span,.qm-av:hover span{box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--accent2)}
 .qm-av:focus,.qm-av:hover{color:var(--accent2)}
 .qm-now{display:flex;align-items:center;gap:12px;margin:0 auto 0 30px;min-width:0}
@@ -245,12 +268,11 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
   <nav id="nav">
     <button data-view="home" class="on">Home</button>
     <button data-view="mine">My Games</button>
-    <button data-view="online">Found Online</button>
     <button data-view="favs" class="navheart" title="Favorites" aria-label="Favorites"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.1 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
   </nav></div>
   <div class="search">🔍<input id="q" placeholder="Search games, genres…" autocomplete="off"></div>
   <div class="hright">
-  <button class="pfbtn" id="pfBtn" title="Profile and quick menu"></button>
+  <button class="pfbtn" id="pfBtn" title="Profile and quick menu"><span></span></button>
   <span class="bt" id="bt" title="No controller connected"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   <button class="fsbtn" id="fsBtn" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
   <button class="iconbtn" id="menuBtn" title="More">⋯</button></div>
@@ -292,6 +314,7 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
   <div class="qm-games" id="qmGames"></div>
   <div class="qm-btns" id="qmBtns"></div>
 </div></div>
+<div class="mbar" id="mbar"></div>
 <div class="toast" id="toast"></div>
 <canvas id="snow"></canvas>
 
@@ -392,7 +415,7 @@ function renderHero(){
   if(hadFocus) focusEl($('#hero .primary'));
   if(heroList.length>1) heroTimer = setInterval(()=>{ if(hero.contains(document.activeElement)) return; heroIdx++; renderHero(); }, 9000);
 }
-const srcPill = g => g.source==='mine' ? '<span class="pill src-mine">Made by me</span>' : '<span class="pill src-online">Found online</span>';
+const srcPill = g => '';
 
 const heart = full => `<svg class="heart${full?' full':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.1 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>`;
 /* ---------- rows ---------- */
@@ -697,6 +720,7 @@ function navLines(){
     if(!byTop.has(k)) byTop.set(k, []); byTop.get(k).push(t);
   }
   [...byTop.keys()].sort((a,b)=>a-b).forEach(k => lines.push(byTop.get(k)));
+  const mb = [...document.querySelectorAll('#mbar button')].filter(vis); if(mb.length) lines.push(mb);
   return lines;
 }
 function focusEl(el){
@@ -921,7 +945,7 @@ const ICON = {
 const qmOpen = () => $('#qm').classList.contains('open');
 const inGame = () => $('#player').classList.contains('open');
 function avatar(x){ return `<span style="background-image:url('${x.pic}')"></span>`; }
-function renderPf(){ const x = curProfile(); const b = $('#pfBtn'); b.style.backgroundImage = `url('${x.pic}')`; b.title = `${x.name} · Quick menu`; }
+function renderPf(){ const x = curProfile(); const b = $('#pfBtn'); b.firstElementChild.style.backgroundImage = `url('${x.pic}')`; b.title = `${x.name} · Quick menu`; }
 function renderQm(){
   $('#qmProfiles').innerHTML = PROFILES.map(x => `<button class="qm-av${x.id===profile?' cur':''}" data-prof="${x.id}">${avatar(x)}${esc(x.name)}<small>${fmtTime(daySecs(x.id))} today</small></button>`).join('');
   const playing = inGame() ? $('#player').dataset.id : null;
@@ -973,6 +997,7 @@ function musicInit(){
     mk = MusicKit.getInstance();
     mk.addEventListener('nowPlayingItemDidChange', renderNow);
     mk.addEventListener('playbackStateDidChange', renderNow);
+    mk.addEventListener('playbackTimeDidChange', updProg);
     return mk;
   })().catch(e => { mkLoading = null; throw e; });
   return mkLoading;
@@ -1017,14 +1042,29 @@ const MC = { prev:'<path d="M6 5h2v14H6zM20 5v14L9 12z"/>', next:'<path d="M16 5
 function renderNow(){
   const box = $('#qmNow'); if(!box) return;
   const it = mk?.nowPlayingItem;
-  if(!it){ box.innerHTML = ''; return; }
+  document.body.classList.toggle('music', !!it);
+  if(!it){ box.innerHTML = ''; $('#mbar').innerHTML = ''; return; }
   const keep = document.activeElement?.dataset?.mc;
   const playing = mk.playbackState === MusicKit.PlaybackStates.playing;
   const art = it.artwork?.url ? it.artwork.url.replace('{w}','104').replace('{h}','104') : '';
   const b = (k, icon) => `<button class="qm-mc" data-mc="${k}" title="${k}"><svg viewBox="0 0 24 24">${MC[icon]}</svg></button>`;
   box.innerHTML = `${art?`<img src="${esc(art)}" alt="">`:''}<div class="np"><b>${esc(it.title||'')}</b><span>${esc(it.artistName||'')}</span></div>${b('prev','prev')}${b('play', playing?'pause':'play')}${b('next','next')}`;
   if(keep && qmOpen()) box.querySelector(`[data-mc="${keep}"]`)?.focus();
+  const bar = $('#mbar'), keepBar = bar.contains(document.activeElement) ? document.activeElement.dataset.mc : null;
+  const art2 = it.artwork?.url ? it.artwork.url.replace('{w}','104').replace('{h}','104') : '';
+  bar.innerHTML = `<div class="prog"><i></i></div>${art2?`<img src="${esc(art2)}" alt="">`:''}<div class="np"><b>${esc(it.title||'')}</b><span>${esc(it.artistName||'')}${it.albumName?' · '+esc(it.albumName):''}</span></div>
+    <div class="ctl">${b('prev','prev')}<button class="qm-mc big" data-mc="play" title="Play or pause"><svg viewBox="0 0 24 24">${MC[playing?'pause':'play']}</svg></button>${b('next','next')}</div><div class="tm"></div>`;
+  if(keepBar) bar.querySelector(`[data-mc="${keepBar}"]`)?.focus();
+  updProg();
 }
+const mmss = t => { t = Math.max(0, Math.floor(t||0)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
+function updProg(){
+  if(!mk) return;
+  const dur = mk.currentPlaybackDuration || 0, cur = mk.currentPlaybackTime || 0;
+  const i = $('#mbar .prog i'); if(i) i.style.width = dur ? Math.min(100, cur/dur*100) + '%' : '0';
+  const tm = $('#mbar .tm'); if(tm) tm.textContent = dur ? `${mmss(cur)} / ${mmss(dur)}` : '';
+}
+$('#mbar').addEventListener('click', e => { const t = e.target.closest('[data-mc]'); if(t) musicControl(t.dataset.mc); });
 function openQm(){
   if(qmOpen()) return;
   qmReturn = document.activeElement; qmMode = 'games';
