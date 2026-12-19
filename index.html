@@ -21,16 +21,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 
 /* top bar */
-header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:22px;padding:14px 4vw;
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:22px;padding:14px 4vw;
   background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0));transition:background .3s}
 body.light header{background:linear-gradient(180deg,rgba(244,245,251,.95),rgba(244,245,251,0))}
 header.solid{background:var(--bg)!important;box-shadow:0 1px 0 var(--line)}
 .logo{font-weight:800;font-size:22px;letter-spacing:.5px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 nav{display:flex;gap:16px}
-nav button{background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 0;font-size:14px}
+nav button{white-space:nowrap;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 0;font-size:14px}
 nav button.on,nav button:hover{color:var(--text)}
 .spacer{flex:1}
-.search{display:flex;align-items:center;gap:8px;background:rgba(127,127,160,.15);border:1px solid var(--line);border-radius:999px;padding:6px 14px;width:min(280px,34vw)}
+.search{display:flex;align-items:center;gap:8px;background:rgba(127,127,160,.15);border:1px solid var(--line);border-radius:999px;padding:7px 16px;width:min(400px,28vw)}
+.hleft{display:flex;align-items:center;gap:22px;min-width:0}
+@media (max-width:1640px){header{grid-template-columns:auto 1fr auto}.search{justify-self:center;width:min(400px,100%)}}
+.hright{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.fsbtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,160,.15);border:1px solid var(--line);cursor:pointer;color:var(--text)}
+.fsbtn:hover{background:rgba(127,127,160,.3)}
+.fsbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fsbtn .fs-out{display:none}.fsbtn.on .fs-in{display:none}.fsbtn.on .fs-out{display:block}
 .search input{background:none;border:0;outline:0;width:100%;font-size:14px}
 .iconbtn{background:rgba(127,127,160,.15);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
 .iconbtn:hover{background:rgba(127,127,160,.3)}
@@ -175,18 +182,19 @@ body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
 </style>
 </head>
 <body>
-<header id="hdr">
+<header id="hdr"><div class="hleft">
   <div class="logo"><svg class="hat" viewBox="0 0 40 32" aria-hidden="true"><path d="M4 26 C10 10 22 2 34 8 L30 14 C24 12 18 16 16 26 Z" fill="#d62839"/><rect x="2" y="24" width="18" height="6" rx="3" fill="#fff"/><circle cx="34" cy="9" r="4" fill="#fff"/></svg>MYCROS GAMES</div>
   <nav id="nav">
     <button data-view="home" class="on">Home</button>
     <button data-view="mine">My Games</button>
     <button data-view="online">Found Online</button>
     <button data-view="favs" class="navheart" title="Favorites" aria-label="Favorites"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.1 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
-  </nav>
-  <div class="spacer"></div>
+  </nav></div>
   <div class="search">🔍<input id="q" placeholder="Search games, genres…" autocomplete="off"></div>
+  <div class="hright">
   <span class="bt" id="bt" title="No controller connected"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-  <button class="iconbtn" id="menuBtn" title="More">⋯</button>
+  <button class="fsbtn" id="fsBtn" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+  <button class="iconbtn" id="menuBtn" title="More">⋯</button></div>
   <div class="menu" id="menu">
     <button id="addBtn">+ Add game</button>
     <button id="xmasBtn">Christmas theme: on</button>
@@ -196,6 +204,7 @@ body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
     <button id="importBtn">Import library (JSON)</button>
     <button id="rescanBtn">Reload library from repo</button>
     <button id="localBtn">Run on my computer</button>
+    <button id="padTestBtn">Controller test</button>
     <button id="helpBtn">Keyboard and controller help</button>
   </div>
   <div class="lights" id="lights"></div>
@@ -294,9 +303,8 @@ function renderHero(){
     <div class="hero-content">
       <div class="meta">${srcPill(g)}${(g.genres||[]).slice(0,3).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}${g.plays?`<span class="pill">Played ${g.plays}×</span>`:''}</div>
       <h1>${esc(g.title)}</h1>
-      <p>${esc(g.description || 'No description yet. Click More info to add one.')}</p>
+      <p>${esc(g.description || 'No description yet.')}</p>
       <button class="primary" data-play="${g.id}">▶ Play</button>
-      <button class="ghost" data-info="${g.id}">ⓘ More info</button>
     </div>
     ${heroList.length>1?`<div class="hero-dots">${heroList.map((_,i)=>`<span data-dot="${i}" class="${i===heroIdx%heroList.length?'on':''}"></span>`).join('')}</div>`:''}`;
   if(heroList.length>1) heroTimer = setInterval(()=>{ heroIdx++; renderHero(); }, 9000);
@@ -308,12 +316,10 @@ const heart = full => `<svg class="heart${full?' full':''}" viewBox="0 0 24 24" 
 function tile(g, showBar){
   return `<div class="tile" tabindex="0" data-id="${g.id}" style="${coverStyle(g)}">
     <div class="gen${g.cover?' over':''}">${esc(g.title)}</div>
-    <span class="badge">${g.source==='mine'?'Mine':'Web'}</span>
     ${g.favorite?`<span class="fav">${heart(true)}</span>`:''}
     <div class="info"><b>${esc(g.title)}</b>
       <div class="acts"><button class="play" data-play="${g.id}" title="Play">▶</button>
       <button data-fav="${g.id}" title="Favorite">${heart(g.favorite)}</button>
-      <button data-info="${g.id}" title="More info">⌄</button>
       <small>${esc((g.genres||[]).slice(0,2).join(' · '))}</small></div></div>
     ${showBar&&g.lastPlayed?`<div class="bar" style="width:${Math.min(100,20+g.plays*12)}%"></div>`:''}
   </div>`;
@@ -549,6 +555,23 @@ $('#localBtn').onclick = () => {
   $('#ov').classList.add('open');
 };
 
+$('#padTestBtn').onclick = () => {
+  $('#menu').classList.remove('open');
+  $('#modal').innerHTML = `<button class="close" data-close>✕</button><form class="edit"><h2>Controller Test</h2>
+    <p class="hint">Press any button on your controller. If nothing shows up, press a few buttons: browsers only report a controller after a button press.</p>
+    <pre id="padOut" style="background:var(--card);padding:14px;border-radius:8px;white-space:pre-wrap;font-size:13px;min-height:120px">No controller found yet.</pre></form>`;
+  $('#ov').classList.add('open');
+  padTest = p => {
+    const out = $('#padOut'); if(!out){ padTest = null; return; }
+    const pressed = p.buttons.map((x,i)=>x.pressed||x.value>.5?i:null).filter(x=>x!==null);
+    out.textContent = `Name: ${p.id}\nLayout: ${p.mapping||'not standard'}\nButtons pressed: ${pressed.join(', ')||'none'}\nD-pad (hat): ${p.mapping==='standard'?'n/a':(hatDir(p.axes)||'none')}\nSticks: ${p.axes.map(a=>a.toFixed(2)).join('  ')}`;
+  };
+};
+
+/* ---------- full screen ---------- */
+$('#fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; $('#fsBtn').classList.toggle('on', on); $('#fsBtn').title = on ? 'Exit full screen' : 'Full screen'; });
+
 /* ---------- keyboard + controller navigation ---------- */
 function moveFocus(dx, dy){
   const cur = document.activeElement?.classList.contains('tile') ? document.activeElement : null;
@@ -588,25 +611,42 @@ document.addEventListener('keydown', e => {
 });
 /* gamepad: maps to the same actions */
 const padPrev = {};
+function hatDir(axes){
+  for(let i = axes.length-1; i >= 4; i--){
+    const v = axes[i];
+    if(v === undefined || Math.abs(v) > 1.05) continue; // resting hat sits near 1.29
+    const k = Math.round((v + 1) / (2/7));            // 0 up, 1 up-right, 2 right, ... 7 up-left
+    if(Math.abs((v + 1) - k*(2/7)) > .05) continue;
+    return ['U','R','R','D','D','L','L','U'][k];
+  }
+  return null;
+}
+let padTest = null;
 function padLoop(){
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
   for(const p of pads){
-    const ax = p.axes[0]||0, ay = p.axes[1]||0, b = i => p.buttons[i]?.pressed;
-    const state = { L:b(14)||ax<-.6, R:b(15)||ax>.6, U:b(12)||ay<-.6, D:b(13)||ay>.6, A:b(0), B:b(1), X:b(2) };
+    const ax = p.axes[0]||0, ay = p.axes[1]||0, b = i => p.buttons[i]?.pressed || (p.buttons[i]?.value||0) > .5;
+    const std = p.mapping === 'standard';
+    // Controllers without the standard layout (Stadia and others over Bluetooth) report the D-pad as one "hat" axis
+    const hat = std ? null : hatDir(p.axes);
+    const state = { L:b(14)&&std||ax<-.6||hat==='L', R:b(15)&&std||ax>.6||hat==='R', U:b(12)&&std||ay<-.6||hat==='U', D:b(13)&&std||ay>.6||hat==='D',
+      A:b(0), B:b(1), X:std ? b(2) : (b(2)||b(3)), S:std ? b(9) : (b(9)||b(11)) };
     const prev = padPrev[p.index] || {};
     const hit = k => state[k] && !prev[k];
     const inPlayer = $('#player').classList.contains('open');
     if(!inPlayer){
       if(!$('#ov').classList.contains('open')){
         if(hit('L')) moveFocus(-1,0); if(hit('R')) moveFocus(1,0); if(hit('U')) moveFocus(0,-1); if(hit('D')) moveFocus(0,1);
-        const f = document.activeElement?.dataset?.id;
-        if(hit('A') && f) openInfo(f); if(hit('X') && f) play(f);
+        const f = document.activeElement?.classList.contains('tile') ? document.activeElement.dataset.id : null;
+        if(hit('A')){ if(f) openInfo(f); else moveFocus(1,0); }
+        if(hit('X') && f) play(f);
       } else {
         const pb = $('#modal [data-play]'); if(hit('A') && pb) play(pb.dataset.play);
         if(hit('B')) closeModal();
       }
     }
-    if(hit('B') && !$('#ov').classList.contains('open') && inPlayer && b(9)) closePlayer(); // B + Start leaves a game
+    if(inPlayer && ((hit('B') && state.S) || (hit('S') && state.B))) closePlayer(); // B + Start leaves a game
+    if(padTest) padTest(p);
     padPrev[p.index] = state;
   }
   requestAnimationFrame(padLoop);
