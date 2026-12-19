@@ -26,8 +26,17 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.8",
+    "version": "1.9",
     "changes": [
+      {
+        "version": "1.9",
+        "date": "2026-12-19",
+        "notes": [
+          "Plays inside Mycros Games again (the game was refusing to open in its window)",
+          "Starts as Desmond unless you picked someone else",
+          "Mycros Games can choose who starts: localhost:8080/?person=desmond, cole, des or desi"
+        ]
+      },
       {
         "version": "1.8",
         "date": "2026-12-19",
