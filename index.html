@@ -80,7 +80,12 @@ main{position:relative;margin-top:-9vh;padding-bottom:60px;z-index:2}
 .tile .gen{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px;font-weight:800;font-size:22px;line-height:1.05;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
 .tile .info{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,0));color:#fff;opacity:0;transition:opacity .2s}
 .tile:hover .info,.tile:focus .info{opacity:1}
-.tile .gen{transition:opacity .2s}.tile .gen.over{background:linear-gradient(0deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.25) 40%,rgba(0,0,0,0) 65%)}.tile:hover .gen,.tile:focus .gen{opacity:0}
+.tile:not(.soon) .gen{display:none}
+html.fs{scrollbar-width:none}html.fs::-webkit-scrollbar,html.fs body::-webkit-scrollbar{display:none}
+body.pad,body.pad *{cursor:none!important}
+body.pad .tile:hover:not(:focus){transform:none;box-shadow:none}body.pad .tile:hover:not(:focus) .info{opacity:0}
+header .kf:focus,#hero .kf:focus{outline:3px solid var(--accent2);outline-offset:3px;border-radius:999px}
+#hero .primary.kf:focus{border-radius:8px;transform:scale(1.06)}
 .tile .info b{display:block;font-size:14px;margin-bottom:6px}
 .tile .info .acts{display:flex;gap:6px;align-items:center}
 .tile .info .acts button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.4);color:#fff;cursor:pointer;font-size:13px;display:grid;place-items:center}
@@ -294,6 +299,7 @@ function pickHero(list){
 }
 function renderHero(){
   const hero = $('#hero');
+  const hadFocus = hero.contains(document.activeElement);
   clearInterval(heroTimer);
   if(!heroList.length){ hero.style.display='none'; return; }
   hero.style.display='';
@@ -307,7 +313,8 @@ function renderHero(){
       <button class="primary" data-play="${g.id}">▶ Play</button>
     </div>
     ${heroList.length>1?`<div class="hero-dots">${heroList.map((_,i)=>`<span data-dot="${i}" class="${i===heroIdx%heroList.length?'on':''}"></span>`).join('')}</div>`:''}`;
-  if(heroList.length>1) heroTimer = setInterval(()=>{ heroIdx++; renderHero(); }, 9000);
+  if(hadFocus) focusEl($('#hero .primary'));
+  if(heroList.length>1) heroTimer = setInterval(()=>{ if(hero.contains(document.activeElement)) return; heroIdx++; renderHero(); }, 9000);
 }
 const srcPill = g => g.source==='mine' ? '<span class="pill src-mine">Made by me</span>' : '<span class="pill src-online">Found online</span>';
 
@@ -570,26 +577,55 @@ $('#padTestBtn').onclick = () => {
 
 /* ---------- full screen ---------- */
 $('#fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; $('#fsBtn').classList.toggle('on', on); $('#fsBtn').title = on ? 'Exit full screen' : 'Full screen'; });
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; document.documentElement.classList.toggle('fs', on); $('#fsBtn').classList.toggle('on', on); $('#fsBtn').title = on ? 'Exit full screen' : 'Full screen'; });
 
 /* ---------- keyboard + controller navigation ---------- */
-function moveFocus(dx, dy){
-  const cur = document.activeElement?.classList.contains('tile') ? document.activeElement : null;
-  const tiles = [...document.querySelectorAll('#main .tile')];
-  if(!tiles.length) return;
-  if(!cur){ tiles[0].focus(); return; }
-  const r = cur.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
-  let best = null, bestD = Infinity;
-  for(const t of tiles){
-    if(t===cur) continue;
-    const b = t.getBoundingClientRect(), tx = b.left+b.width/2, ty = b.top+b.height/2;
-    const ddx = tx-cx, ddy = ty-cy;
-    if(dx && (Math.sign(ddx)!==dx || Math.abs(ddy) > r.height/2)) continue;
-    if(dy && (Math.sign(ddy)!==dy || Math.abs(ddy) < r.height/2)) continue;
-    const dist = dx ? Math.abs(ddx) : Math.abs(ddy)*3 + Math.abs(ddx);
-    if(dist < bestD){ bestD = dist; best = t; }
+/* Spatial navigation in lines: top bar, big banner, then each line of game cards */
+function navLines(){
+  const vis = el => el && el.offsetParent !== null;
+  const lines = [];
+  const top = [...document.querySelectorAll('#nav button, #q, #fsBtn, #menuBtn')].filter(vis);
+  if(top.length) lines.push(top);
+  const heroBtn = $('#hero .primary'); if(vis(heroBtn) && $('#hero').style.display!=='none') lines.push([heroBtn]);
+  const byTop = new Map();
+  for(const t of document.querySelectorAll('#main .tile:not(.soon)')){
+    const y = Math.round(t.getBoundingClientRect().top + scrollY);
+    const k = [...byTop.keys()].find(k => Math.abs(k - y) < 20) ?? y;
+    if(!byTop.has(k)) byTop.set(k, []); byTop.get(k).push(t);
   }
-  if(best){ sfx('move'); best.focus({preventScroll:true}); best.scrollIntoView({block:'center', inline:'nearest', behavior:'smooth'}); }
+  [...byTop.keys()].sort((a,b)=>a-b).forEach(k => lines.push(byTop.get(k)));
+  return lines;
+}
+function focusEl(el){
+  document.querySelectorAll('.kf').forEach(x=>x.classList.remove('kf'));
+  el.classList.add('kf'); el.focus({preventScroll:true});
+  if(el.closest('header')) return;
+  if(el.closest('#hero')) { window.scrollTo({top:0, behavior:'smooth'}); return; }
+  el.scrollIntoView({block:'center', inline:'nearest', behavior:'smooth'});
+}
+function moveFocus(dx, dy){
+  const lines = navLines(); if(!lines.length) return;
+  const cur = document.activeElement;
+  let li = -1, ii = -1;
+  lines.forEach((l,i)=>{ const j = l.indexOf(cur); if(j>=0){ li=i; ii=j; } });
+  if(li < 0){ const first = lines.find(l=>l[0].classList.contains('tile')) || lines[lines.length-1]; sfx('move'); focusEl(first[0]); return; }
+  if(dx && cur.closest('#hero') && heroList.length > 1){ heroIdx = (heroIdx + dx + heroList.length) % heroList.length; renderHero(); sfx('move'); return; }
+  let target = null;
+  if(dx){ target = lines[li][ii+dx]; }
+  else {
+    const line = lines[li+dy]; if(line){
+      const cx = cur.getBoundingClientRect().left + cur.getBoundingClientRect().width/2;
+      target = line.reduce((a,b)=>Math.abs(b.getBoundingClientRect().left+b.getBoundingClientRect().width/2-cx) < Math.abs(a.getBoundingClientRect().left+a.getBoundingClientRect().width/2-cx) ? b : a);
+    }
+  }
+  if(target){ sfx('move'); focusEl(target); }
+}
+function activateFocused(){
+  const el = document.activeElement;
+  if(!el || el === document.body) return moveFocus(0,1);
+  if(el.classList.contains('tile')) return openInfo(el.dataset.id);
+  if(el.id === 'q') return;
+  el.click();
 }
 function back(){
   if($('#player').classList.contains('open')) return closePlayer();
@@ -605,6 +641,7 @@ document.addEventListener('keydown', e => {
   if(map[e.key]){ e.preventDefault(); moveFocus(...map[e.key]); return; }
   const f = document.activeElement?.classList.contains('tile') ? document.activeElement.dataset.id : null;
   if(e.key==='Enter' && f){ e.preventDefault(); openInfo(f); }
+  else if(e.key==='Enter' && document.activeElement?.closest('#hero')){ e.preventDefault(); document.activeElement.click(); }
   if((e.key==='p'||e.key==='P') && f) play(f);
   if(e.key==='/'){ e.preventDefault(); $('#q').focus(); }
   if(e.key==='n'||e.key==='N') openEdit();
@@ -632,13 +669,14 @@ function padLoop(){
     const state = { L:b(14)&&std||ax<-.6||hat==='L', R:b(15)&&std||ax>.6||hat==='R', U:b(12)&&std||ay<-.6||hat==='U', D:b(13)&&std||ay>.6||hat==='D',
       A:b(0), B:b(1), X:std ? b(2) : (b(2)||b(3)), S:std ? b(9) : (b(9)||b(11)) };
     const prev = padPrev[p.index] || {};
+    if(Object.values(state).some(Boolean)) document.body.classList.add('pad');
     const hit = k => state[k] && !prev[k];
     const inPlayer = $('#player').classList.contains('open');
     if(!inPlayer){
       if(!$('#ov').classList.contains('open')){
         if(hit('L')) moveFocus(-1,0); if(hit('R')) moveFocus(1,0); if(hit('U')) moveFocus(0,-1); if(hit('D')) moveFocus(0,1);
         const f = document.activeElement?.classList.contains('tile') ? document.activeElement.dataset.id : null;
-        if(hit('A')){ if(f) openInfo(f); else moveFocus(1,0); }
+        if(hit('A')) activateFocused();
         if(hit('X') && f) play(f);
       } else {
         const pb = $('#modal [data-play]'); if(hit('A') && pb) play(pb.dataset.play);
@@ -685,8 +723,10 @@ function sfx(kind){
     if(kind==='back'){ tone(1100, 0, .06, .16, 'triangle'); tone(740, .05, .08, .14, 'triangle'); }
   }catch{}
 }
+document.addEventListener('mousemove', e => { if(e.movementX || e.movementY) document.body.classList.remove('pad'); });
 let lastHover = null, lastHoverAt = 0;
 document.addEventListener('mouseover', e => {
+  if(document.body.classList.contains('pad')) return;
   const t = e.target.closest('#main .tile:not(.soon)');
   if(!t || t===lastHover) return;
   lastHover = t; const now = performance.now();
