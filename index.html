@@ -157,6 +157,11 @@ body.xmas .lights{display:flex}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35;box-shadow:0 0 3px 0 var(--c)}}
 body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
 @media (prefers-reduced-motion:reduce){.logo,.lights i{animation:none}}
+.bt{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);opacity:.45;border:1px solid var(--line);transition:color .4s,opacity .4s}
+.bt svg{width:18px;height:18px}
+.bt.on{color:#2f8dff;opacity:1;border-color:rgba(47,141,255,.5);animation:btPulse 2.6s ease-in-out infinite}
+@keyframes btPulse{0%,100%{box-shadow:0 0 0 0 rgba(47,141,255,0);color:#2f8dff}50%{box-shadow:0 0 14px 3px rgba(47,141,255,.55);color:#8cc4ff}}
+@media (prefers-reduced-motion:reduce){.bt.on{animation:none;box-shadow:0 0 10px 2px rgba(47,141,255,.5)}}
 .menu{position:absolute;z-index:3;top:52px;right:4vw;background:var(--bg2);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:none;flex-direction:column;min-width:220px;overflow:hidden}
 .menu.open{display:flex}
 .menu button{background:none;border:0;text-align:left;padding:11px 16px;cursor:pointer;font-size:14px}
@@ -175,6 +180,7 @@ body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
   </nav>
   <div class="spacer"></div>
   <div class="search">🔍<input id="q" placeholder="Search games, genres…" autocomplete="off"></div>
+  <span class="bt" id="bt" title="No controller connected"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   <button class="iconbtn" id="menuBtn" title="More">⋯</button>
   <div class="menu" id="menu">
     <button id="addBtn">+ Add game</button>
@@ -599,7 +605,18 @@ function padLoop(){
   }
   requestAnimationFrame(padLoop);
 }
-addEventListener('gamepadconnected', () => toast('Controller connected'));
+let padCount = 0;
+function updateBt(){
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  if(pads.length === padCount) return;
+  padCount = pads.length;
+  const bt = $('#bt');
+  bt.classList.toggle('on', padCount > 0);
+  bt.title = padCount ? `Controller connected: ${pads[0].id.replace(/\s*\(.*$/,'')}` : 'No controller connected';
+}
+addEventListener('gamepadconnected', () => { toast('Controller connected'); updateBt(); });
+addEventListener('gamepaddisconnected', () => { toast('Controller disconnected'); updateBt(); });
+setInterval(updateBt, 1500);
 requestAnimationFrame(padLoop);
 
 /* ---------- sounds (made in the browser, no files) ---------- */
