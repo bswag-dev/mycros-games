@@ -26,8 +26,18 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.4",
+    "version": "1.6",
     "changes": [
+      {
+        "version": "1.6",
+        "date": "2026-12-19",
+        "notes": [
+          "Desi has a new look: lighter skin, tidier swept-up hair and a calmer face",
+          "Desi wears gold headphones",
+          "New Bomber outfit (navy jacket, grey hood, denim), Desi's default",
+          "Real portrait for Desi in the character menu"
+        ]
+      },
       {
         "version": "1.4",
         "date": "2026-12-19",
