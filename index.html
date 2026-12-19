@@ -211,6 +211,17 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
 .qm-av.cur span{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--muted)}
 .qm-av:focus span,.qm-av:hover span{box-shadow:0 0 0 3px var(--bg2),0 0 0 6px var(--accent2)}
 .qm-av:focus,.qm-av:hover{color:var(--accent2)}
+.qm-now{display:flex;align-items:center;gap:12px;margin:0 auto 0 30px;min-width:0}
+.qm-now img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:0 0 auto}
+.qm-now .np{min-width:0;max-width:260px}
+.qm-now .np b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm-now .np span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qm-mc{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(127,127,160,.15);display:grid;place-items:center;cursor:pointer;outline:none;padding:0;flex:0 0 auto}
+.qm-mc svg{width:18px;height:18px;fill:var(--text)}
+.qm-mc:focus,.qm-mc:hover{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--accent2)}
+.qm-title{margin:22px 0 -10px 8px;font-weight:700;font-size:15px;color:var(--muted)}
+.qm-title:empty{display:none}
+.qm-msg{flex:1;padding:60px 20px;text-align:center;color:var(--muted);font-size:15px}
 .qm-clock{font-size:22px;font-weight:600;color:var(--text)}
 .qm-games{display:flex;gap:16px;margin:20px 0 0;overflow-x:auto;padding:10px 8px 40px;scrollbar-width:none}
 .qm-games::-webkit-scrollbar{display:none}
@@ -276,7 +287,8 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
   <iframe id="pFrame" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen></iframe>
 </div>
 <div class="qm" id="qm"><div class="qm-box" role="dialog" aria-label="Quick menu">
-  <div class="qm-top"><div class="qm-profiles" id="qmProfiles"></div><div class="qm-clock" id="qmClock"></div></div>
+  <div class="qm-top"><div class="qm-profiles" id="qmProfiles"></div><div class="qm-now" id="qmNow"></div><div class="qm-clock" id="qmClock"></div></div>
+  <div class="qm-title" id="qmTitle"></div>
   <div class="qm-games" id="qmGames"></div>
   <div class="qm-btns" id="qmBtns"></div>
 </div></div>
@@ -903,7 +915,8 @@ const ICON = {
   tree:'<path d="M12 2.5l5 6.5h-2.5l4.5 5.5h-2.5l4 5H3.5l4-5H5l4.5-5.5H7zM10.5 19.5h3V22h-3z"/>',
   pad:'<path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14 13h-4l-1.8 2A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3"/>',
   back:'<path d="M9 6l-6 6 6 6M3 12h18"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'
 };
 const qmOpen = () => $('#qm').classList.contains('open');
 const inGame = () => $('#player').classList.contains('open');
@@ -913,19 +926,108 @@ function renderQm(){
   $('#qmProfiles').innerHTML = PROFILES.map(x => `<button class="qm-av${x.id===profile?' cur':''}" data-prof="${x.id}">${avatar(x)}${esc(x.name)}<small>${fmtTime(daySecs(x.id))} today</small></button>`).join('');
   const playing = inGame() ? $('#player').dataset.id : null;
   const list = games.filter(g=>!g.missing).sort((a,b) => (b.id===playing)-(a.id===playing) || (b.lastPlayed||0)-(a.lastPlayed||0));
-  $('#qmGames').innerHTML = list.map(g => `<button class="qm-g" data-qplay="${esc(g.id)}" style="${coverStyle(g)}">${g.id===playing?'<b>Playing</b>':''}<em>${esc(g.title)}</em></button>`).join('');
+  if(qmMode === 'music'){
+    $('#qmTitle').textContent = 'Apple Music';
+    $('#qmGames').innerHTML = musicMsg ? `<div class="qm-msg">${musicMsg}</div>`
+      : !playlists ? '<div class="qm-msg">Loading your playlists...</div>'
+      : !playlists.length ? '<div class="qm-msg">No playlists in your Apple Music library yet.</div>'
+      : playlists.map(pl => { const a = pl.attributes || {}, art = a.artwork?.url ? a.artwork.url.replace('{w}','400').replace('{h}','400') : '';
+          return `<button class="qm-g" data-pl="${esc(pl.id)}" style="${art ? `background-image:url('${esc(art)}')` : `background-image:${genBg(a.name||'')}`}">${musicPl===pl.id?'<b>Playing</b>':''}<em>${esc(a.name||'Playlist')}</em></button>`; }).join('');
+  } else {
+    $('#qmTitle').textContent = '';
+    $('#qmGames').innerHTML = list.map(g => `<button class="qm-g" data-qplay="${esc(g.id)}" style="${coverStyle(g)}">${g.id===playing?'<b>Playing</b>':''}<em>${esc(g.title)}</em></button>`).join('');
+  }
+  renderNow();
   const btn = (k, label, icon, cls='') => `<button class="qm-b ${cls}" data-q="${k}"><i><svg viewBox="0 0 24 24">${ICON[icon]}</svg></i>${label}</button>`;
   $('#qmBtns').innerHTML = (inGame() ? btn('exit','Exit game','exit','main') : btn('home','Home','home','main'))
     + btn('full', document.fullscreenElement ? 'Leave full screen' : 'Full screen', 'full')
     + btn('sound', soundOn ? 'Sounds off' : 'Sounds on', 'sound')
     + btn('xmas', document.body.classList.contains('xmas') ? 'Christmas off' : 'Christmas on', 'tree')
+    + btn('music', qmMode==='music' ? 'Games' : 'Music', 'note')
     + btn('time', 'Play time', 'clock');
   const d = new Date(); $('#qmClock').textContent = d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
 }
-let qmReturn = null;
+let qmReturn = null, qmMode = 'games';
+
+/* ---------- Apple Music (MusicKit) ----------
+   The pass (developer token) comes from the Mycros Music server on Desi's laptop
+   (tools/music-token.mjs, port 8090). The MusicKit key never comes to this page. */
+const MUSIC_SERVER = 'http://127.0.0.1:8090/token';
+let mk = null, mkLoading = null, playlists = null, musicMsg = '', musicPl = null;
+function musicInit(){
+  if(mk) return Promise.resolve(mk);
+  if(!mkLoading) mkLoading = (async () => {
+    let r;
+    try { r = await fetch(MUSIC_SERVER, {cache:'no-store'}); } catch { throw new Error('server'); }
+    if(!r.ok) throw new Error('key');
+    const { token } = await r.json();
+    if(!window.MusicKit){
+      await new Promise((res, rej) => {
+        document.addEventListener('musickitloaded', res, {once:true});
+        const sc = document.createElement('script');
+        sc.src = 'https://js-cdn.music.apple.com/musickit/v3/musickit.js'; sc.async = true; sc.onerror = () => rej(new Error('cdn'));
+        document.head.appendChild(sc);
+      });
+    }
+    await MusicKit.configure({ developerToken: token, app: { name: 'Mycros Games', build: '1.0' } });
+    mk = MusicKit.getInstance();
+    mk.addEventListener('nowPlayingItemDidChange', renderNow);
+    mk.addEventListener('playbackStateDidChange', renderNow);
+    return mk;
+  })().catch(e => { mkLoading = null; throw e; });
+  return mkLoading;
+}
+async function openMusic(fromClick){
+  qmMode = 'music'; musicMsg = ''; renderQm();
+  try {
+    await musicInit();
+    if(!mk.isAuthorized){
+      try { await mk.authorize(); }
+      catch { musicMsg = 'Sign in to Apple Music to see your playlists.<br><br><button class="qm-b main" data-signin style="color:var(--text);width:auto;margin:auto"><i><svg viewBox="0 0 24 24">'+ICON.note+'</svg></i>Sign in with the mouse</button>'; renderQm(); return; }
+    }
+    if(!playlists){
+      const out = []; let path = '/v1/me/library/playlists?limit=100';
+      for(let i = 0; path && i < 5; i++){ const r = await mk.api.music(path); out.push(...(r.data.data||[])); path = r.data.next || null; }
+      playlists = out;
+    }
+  } catch(e) {
+    musicMsg = e.message === 'server' ? 'Music needs the Mycros Music server on your laptop. It starts when you run C:\\GAMES\\MusicServer\\Start music.cmd.'
+      : e.message === 'key' ? 'The Mycros Music server could not read the MusicKit key in C:\\Users\\desij\\.keys\\.'
+      : 'Apple Music did not load. Check your internet and try again.';
+  }
+  if(!qmOpen() || qmMode !== 'music') return;
+  renderQm();
+  ($('#qmGames button') || $('#qmBtns [data-q="music"]'))?.focus();
+}
+async function playPlaylist(id){
+  try {
+    await mk.setQueue({ playlist: id, startPlaying: true });
+    musicPl = id; sfx('select'); renderQm(); $(`#qmGames [data-pl="${CSS.escape(id)}"]`)?.focus();
+  } catch { toast('Could not play that playlist. Apple Music needs an active subscription.'); }
+}
+async function musicControl(k){
+  if(!mk) return;
+  try {
+    if(k==='play') mk.playbackState === MusicKit.PlaybackStates.playing ? mk.pause() : await mk.play();
+    if(k==='next') await mk.skipToNextItem();
+    if(k==='prev') mk.currentPlaybackTime > 3 ? mk.seekToTime(0) : await mk.skipToPreviousItem();
+  } catch {}
+}
+const MC = { prev:'<path d="M6 5h2v14H6zM20 5v14L9 12z"/>', next:'<path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/>', play:'<path d="M7 4l13 8-13 8z"/>', pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' };
+function renderNow(){
+  const box = $('#qmNow'); if(!box) return;
+  const it = mk?.nowPlayingItem;
+  if(!it){ box.innerHTML = ''; return; }
+  const keep = document.activeElement?.dataset?.mc;
+  const playing = mk.playbackState === MusicKit.PlaybackStates.playing;
+  const art = it.artwork?.url ? it.artwork.url.replace('{w}','104').replace('{h}','104') : '';
+  const b = (k, icon) => `<button class="qm-mc" data-mc="${k}" title="${k}"><svg viewBox="0 0 24 24">${MC[icon]}</svg></button>`;
+  box.innerHTML = `${art?`<img src="${esc(art)}" alt="">`:''}<div class="np"><b>${esc(it.title||'')}</b><span>${esc(it.artistName||'')}</span></div>${b('prev','prev')}${b('play', playing?'pause':'play')}${b('next','next')}`;
+  if(keep && qmOpen()) box.querySelector(`[data-mc="${keep}"]`)?.focus();
+}
 function openQm(){
   if(qmOpen()) return;
-  qmReturn = document.activeElement;
+  qmReturn = document.activeElement; qmMode = 'games';
   $('#menu').classList.remove('open');
   renderQm(); $('#qm').classList.add('open'); sfx('select');
   const first = $('#qmGames .qm-g') || $('#qmBtns .qm-b'); first.focus(); setTimeout(()=>{ if(qmOpen() && !$('#qm').contains(document.activeElement)) first.focus(); }, 50);
@@ -949,15 +1051,19 @@ $('#pfBtn').onclick = openQm;
 $('#pMenu').onclick = openQm;
 $('#qm').addEventListener('click', e => {
   if(e.target === $('#qm')) return closeQm();
-  const t = e.target.closest('[data-prof],[data-qplay],[data-q]'); if(!t) return;
+  const t = e.target.closest('[data-prof],[data-qplay],[data-q],[data-pl],[data-mc],[data-signin]'); if(!t) return;
   const d = t.dataset;
   if(d.prof){ setProfile(d.prof); renderQm(); $(`#qmProfiles [data-prof="${d.prof}"]`).focus(); return; }
   if(d.qplay){ $('#qm').classList.remove('open'); play(d.qplay); return; }
+  if(d.signin !== undefined){ openMusic(true); return; }
+  if(d.pl){ playPlaylist(d.pl); return; }
+  if(d.mc){ musicControl(d.mc); return; }
   const k = d.q;
   if(k==='exit'){ $('#qm').classList.remove('open'); closePlayer(); return; }
   if(k==='home'){ $('#qm').classList.remove('open'); view='home'; query=''; $('#q').value=''; render(); scrollTo({top:0}); return; }
   if(k==='full'){ toggleFs(); setTimeout(()=>{ renderQm(); $('#qmBtns [data-q="full"]').focus(); }, 300); return; }
   if(k==='sound'){ setSound(!soundOn); renderQm(); $('#qmBtns [data-q="sound"]').focus(); return; }
+  if(k==='music'){ if(qmMode==='music'){ qmMode='games'; renderQm(); $('#qmBtns [data-q="music"]').focus(); } else openMusic(false); return; }
   if(k==='time'){ $('#qm').classList.remove('open'); openTime(); return; }
   if(k==='xmas'){ setXmas(!document.body.classList.contains('xmas')); renderQm(); $('#qmBtns [data-q="xmas"]').focus(); return; }
   if(k==='pad'){ $('#qm').classList.remove('open'); if(inGame()) closePlayer(); $('#padTestBtn').click(); return; }
@@ -970,10 +1076,10 @@ document.addEventListener('keydown', e => {
 }, true);
 /* D-pad in the quick menu: three lines (profiles, games, buttons) */
 function qmPad(hit){
-  const lines = [[...document.querySelectorAll('#qmProfiles button')], [...document.querySelectorAll('#qmGames button')], [...document.querySelectorAll('#qmBtns button')]].filter(l=>l.length);
+  const lines = [[...document.querySelectorAll('#qmProfiles button, #qmNow button')], [...document.querySelectorAll('#qmGames button')], [...document.querySelectorAll('#qmBtns button')]].filter(l=>l.length);
   const cur = document.activeElement;
   let li = lines.findIndex(l => l.includes(cur)), ii = li>=0 ? lines[li].indexOf(cur) : -1;
-  if(li < 0){ if(hit('L')||hit('R')||hit('U')||hit('D')||hit('A')){ sfx('move'); lines[Math.min(1,lines.length-1)][0].focus(); } if(hit('B')) closeQm(); return; }
+  if(li < 0){ if(hit('L')||hit('R')||hit('U')||hit('D')||hit('A')){ sfx('move'); lines[Math.min(1,lines.length-1)][0].focus(); } if(hit('B')){ if(qmMode==='music'){ qmMode='games'; renderQm(); } else closeQm(); } return; }
   let t = null;
   if(hit('L')) t = lines[li][ii-1];
   if(hit('R')) t = lines[li][ii+1];
@@ -981,7 +1087,7 @@ function qmPad(hit){
   if(hit('D') && lines[li+1]) t = lines[li+1][Math.min(ii, lines[li+1].length-1)];
   if(t){ sfx('move'); t.focus(); t.scrollIntoView({block:'nearest', inline:'nearest'}); }
   if(hit('A')) cur.click();
-  if(hit('B')) closeQm();
+  if(hit('B')){ if(qmMode==='music'){ qmMode='games'; renderQm(); sfx('back'); $('#qmBtns [data-q="music"]').focus(); } else closeQm(); }
 }
 
 /* ---------- play time per profile per day ---------- */
