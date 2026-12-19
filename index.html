@@ -140,7 +140,24 @@ form.edit h2{margin:0 0 18px}
 
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--line);box-shadow:var(--shadow);padding:10px 18px;border-radius:8px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.show{opacity:1}
-.menu{position:absolute;top:52px;right:4vw;background:var(--bg2);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:none;flex-direction:column;min-width:220px;overflow:hidden}
+/* logo animation */
+.logo{position:relative;background:linear-gradient(90deg,var(--accent),var(--accent2),#b98bff,var(--accent));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;animation:logoShift 9s ease-in-out infinite,logoGlow 4.5s ease-in-out infinite}
+@keyframes logoShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(123,92,255,0))}50%{filter:drop-shadow(0 0 8px rgba(123,92,255,.45))}}
+.logo .hat{display:none;position:absolute;left:-12px;top:-9px;width:24px;height:20px;transform:rotate(-18deg)}
+body.xmas .logo .hat{display:block}
+/* christmas */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:45;display:none}
+body.xmas #snow{display:block}
+.lights{position:absolute;left:0;right:0;bottom:-14px;height:22px;display:none;justify-content:space-around;pointer-events:none;overflow:hidden}
+.lights::before{content:"";position:absolute;left:0;right:0;top:3px;height:2px;background:repeating-linear-gradient(90deg,#1f5f3a 0 18px,#174a2d 18px 36px);border-radius:2px}
+body.xmas .lights{display:flex}
+.lights i{position:relative;top:4px;width:7px;height:11px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:twinkle 1.8s ease-in-out infinite;animation-delay:var(--d)}
+.lights i::before{content:"";position:absolute;top:-3px;left:1px;width:5px;height:4px;background:#2e2e2e;border-radius:1px}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35;box-shadow:0 0 3px 0 var(--c)}}
+body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
+@media (prefers-reduced-motion:reduce){.logo,.lights i{animation:none}}
+.menu{position:absolute;z-index:3;top:52px;right:4vw;background:var(--bg2);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:none;flex-direction:column;min-width:220px;overflow:hidden}
 .menu.open{display:flex}
 .menu button{background:none;border:0;text-align:left;padding:11px 16px;cursor:pointer;font-size:14px}
 .menu button:hover{background:var(--card)}
@@ -149,7 +166,7 @@ form.edit h2{margin:0 0 18px}
 </head>
 <body>
 <header id="hdr">
-  <div class="logo">MYCROS GAMES</div>
+  <div class="logo"><svg class="hat" viewBox="0 0 40 32" aria-hidden="true"><path d="M4 26 C10 10 22 2 34 8 L30 14 C24 12 18 16 16 26 Z" fill="#d62839"/><rect x="2" y="24" width="18" height="6" rx="3" fill="#fff"/><circle cx="34" cy="9" r="4" fill="#fff"/></svg>MYCROS GAMES</div>
   <nav id="nav">
     <button data-view="home" class="on">Home</button>
     <button data-view="mine">My Games</button>
@@ -158,9 +175,11 @@ form.edit h2{margin:0 0 18px}
   </nav>
   <div class="spacer"></div>
   <div class="search">🔍<input id="q" placeholder="Search games, genres…" autocomplete="off"></div>
-  <button class="iconbtn" id="addBtn">+ Add game</button>
   <button class="iconbtn" id="menuBtn" title="More">⋯</button>
   <div class="menu" id="menu">
+    <button id="addBtn">+ Add game</button>
+    <button id="xmasBtn">Christmas theme: on</button>
+    <button id="soundBtn">Sounds: on</button>
     <button id="themeBtn">Switch to light mode</button>
     <button id="exportBtn">Download games.json</button>
     <button id="importBtn">Import library (JSON)</button>
@@ -168,6 +187,7 @@ form.edit h2{margin:0 0 18px}
     <button id="localBtn">Run on my computer</button>
     <button id="helpBtn">Keyboard and controller help</button>
   </div>
+  <div class="lights" id="lights"></div>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
 </header>
 
@@ -187,6 +207,7 @@ form.edit h2{margin:0 0 18px}
   <iframe id="pFrame" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen></iframe>
 </div>
 <div class="toast" id="toast"></div>
+<canvas id="snow"></canvas>
 
 <script>
 /* ---------- storage ---------- */
@@ -340,6 +361,7 @@ function render(){
 /* ---------- play ---------- */
 function play(id){
   const g = byId(id); if(!g) return;
+  sfx('play');
   if(!g.url){ toast('This game has no link yet. Edit it to add one.'); openEdit(id); return; }
   g.plays = (g.plays||0)+1; g.lastPlayed = Date.now(); save();
   const mode = g.openMode || (g.source==='mine' ? 'embed' : 'tab');
@@ -373,6 +395,7 @@ function newsOf(g){
 }
 function openInfo(id){
   const g = byId(id); if(!g) return;
+  sfx('select');
   $('#modal').innerHTML = `<button class="close" data-close>✕</button><button class="d-edit" data-edit="${g.id}" title="Edit">✎</button>
     <div class="d-hero" style="${coverStyle(g)}">${g.cover?'':`<div class="gen">${esc(g.title)}</div>`}</div>
     <div class="d-body">
@@ -393,7 +416,7 @@ function openInfo(id){
     </div>`;
   $('#ov').classList.add('open');
 }
-function closeModal(){ $('#ov').classList.remove('open'); }
+function closeModal(){ if($('#ov').classList.contains('open')) sfx('back'); $('#ov').classList.remove('open'); }
 
 /* ---------- add / edit ---------- */
 let pendingCover = null;
@@ -462,7 +485,7 @@ document.addEventListener('click', e => {
   if(t.classList.contains('tile')) openInfo(t.dataset.id);
 });
 $('#ov').addEventListener('click', e => { if(e.target.id==='ov') closeModal(); });
-$('#addBtn').onclick = () => openEdit();
+$('#addBtn').onclick = () => { $('#menu').classList.remove('open'); openEdit(); };
 $('#menuBtn').onclick = () => $('#menu').classList.toggle('open');
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(!b) return; view=b.dataset.view; document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b)); window.scrollTo(0,0); render(); };
 $('#q').oninput = e => { query = e.target.value.trim(); render(); };
@@ -531,7 +554,7 @@ function moveFocus(dx, dy){
     const dist = dx ? Math.abs(ddx) : Math.abs(ddy)*3 + Math.abs(ddx);
     if(dist < bestD){ bestD = dist; best = t; }
   }
-  if(best){ best.focus({preventScroll:true}); best.scrollIntoView({block:'center', inline:'nearest', behavior:'smooth'}); }
+  if(best){ sfx('move'); best.focus({preventScroll:true}); best.scrollIntoView({block:'center', inline:'nearest', behavior:'smooth'}); }
 }
 function back(){
   if($('#player').classList.contains('open')) return closePlayer();
@@ -578,6 +601,69 @@ function padLoop(){
 }
 addEventListener('gamepadconnected', () => toast('Controller connected'));
 requestAnimationFrame(padLoop);
+
+/* ---------- sounds (made in the browser, no files) ---------- */
+let actx = null, soundOn = localStorage.getItem('mycros.sound') !== 'off';
+function sfx(kind){
+  if(!soundOn) return;
+  try{
+    actx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const t = actx.currentTime, out = actx.createGain(); out.gain.value = .5; out.connect(actx.destination);
+    const tone = (f, at, len, vol, type='sine', f2) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t+at); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t+at+len);
+      g.gain.setValueAtTime(0, t+at); g.gain.linearRampToValueAtTime(vol, t+at+.004); g.gain.exponentialRampToValueAtTime(.0001, t+at+len);
+      o.connect(g); g.connect(out); o.start(t+at); o.stop(t+at+len+.02);
+    };
+    if(kind==='move'){ tone(1650, 0, .045, .22, 'triangle', 1400); tone(3300, 0, .02, .05); }
+    if(kind==='select'){ tone(880, 0, .07, .2, 'triangle'); tone(1320, .055, .09, .2, 'triangle'); }
+    if(kind==='play'){ tone(660, 0, .08, .18, 'triangle'); tone(990, .07, .08, .18, 'triangle'); tone(1320, .14, .16, .2, 'triangle'); }
+    if(kind==='back'){ tone(1100, 0, .06, .16, 'triangle'); tone(740, .05, .08, .14, 'triangle'); }
+  }catch{}
+}
+let lastHover = null, lastHoverAt = 0;
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('#main .tile:not(.soon)');
+  if(!t || t===lastHover) return;
+  lastHover = t; const now = performance.now();
+  if(now - lastHoverAt > 70){ lastHoverAt = now; sfx('move'); }
+});
+function setSound(on){ soundOn = on; localStorage.setItem('mycros.sound', on?'on':'off'); $('#soundBtn').textContent = 'Sounds: '+(on?'on':'off'); }
+$('#soundBtn').onclick = () => { setSound(!soundOn); if(soundOn) sfx('select'); };
+
+/* ---------- christmas theme ---------- */
+const snow = $('#snow'), sctx = snow.getContext('2d');
+let flakes = [], snowRun = false;
+function sizeSnow(){
+  snow.width = innerWidth * devicePixelRatio; snow.height = innerHeight * devicePixelRatio;
+  const n = Math.round(Math.min(160, innerWidth/9) * (matchMedia('(prefers-reduced-motion: reduce)').matches ? .3 : 1));
+  flakes = Array.from({length:n}, () => ({x:Math.random()*snow.width, y:Math.random()*snow.height, r:(Math.random()*2.2+.8)*devicePixelRatio, s:Math.random()*.6+.3, w:Math.random()*Math.PI*2}));
+  const L = $('#lights'), colors = ['#ff4d4d','#ffd34d','#4dff88','#4dc3ff','#ff7de9'];
+  L.innerHTML = Array.from({length:Math.ceil(innerWidth/34)}, (_,i)=>`<i style="--c:${colors[i%5]};--d:${(i*.37%1.8).toFixed(2)}s"></i>`).join('');
+}
+function snowLoop(){
+  if(!snowRun) return;
+  sctx.clearRect(0,0,snow.width,snow.height);
+  sctx.fillStyle = document.body.classList.contains('light') ? 'rgba(150,170,210,.8)' : 'rgba(255,255,255,.85)';
+  for(const f of flakes){
+    f.y += f.s * devicePixelRatio; f.w += .01; f.x += Math.sin(f.w) * .4 * devicePixelRatio;
+    if(f.y > snow.height + 5){ f.y = -5; f.x = Math.random()*snow.width; }
+    sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); sctx.fill();
+  }
+  requestAnimationFrame(snowLoop);
+}
+function setXmas(on){
+  document.body.classList.toggle('xmas', on);
+  localStorage.setItem('mycros.xmas', on?'on':'off');
+  $('#xmasBtn').textContent = 'Christmas theme: '+(on?'on':'off');
+  if(on && !snowRun){ snowRun = true; sizeSnow(); snowLoop(); }
+  if(!on) snowRun = false;
+}
+addEventListener('resize', () => { if(snowRun) sizeSnow(); });
+$('#xmasBtn').onclick = () => setXmas(!document.body.classList.contains('xmas'));
+setXmas(localStorage.getItem('mycros.xmas') !== 'off');
+setSound(soundOn);
 
 /* ---------- start ---------- */
 load();
