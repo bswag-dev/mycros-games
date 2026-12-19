@@ -16,7 +16,7 @@
     "title": "Swingverse Remixed",
     "url": "http://localhost:8080/",
     "source": "mine",
-    "openMode": "tab",
+    "openMode": "embed",
     "description": "Swingverse with Desmond, Cole and me as playable characters. Plays on my own laptop, where its server starts by itself at login. Update.cmd gets the newest version.",
     "genres": [
       "Action",
@@ -101,7 +101,8 @@
     ],
     "collections": [
       "Mycroverse"
-    ]
+    ],
+    "openMode": "embed"
   },
   {
     "id": "rally-road-rash",

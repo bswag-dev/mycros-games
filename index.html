@@ -104,7 +104,13 @@ main{position:relative;margin-top:-9vh;padding-bottom:60px;z-index:2}
 .d-body p{color:var(--muted);line-height:1.6}
 .d-acts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .d-news{margin:18px 0 20px}
-.d-news h3{font-size:15px;margin:0 0 10px}
+.d-news summary{font-size:15px;font-weight:700;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;padding:4px 0}
+.d-news summary::-webkit-details-marker{display:none}
+.d-news summary::before{content:"›";display:inline-block;transition:transform .2s;color:var(--muted);font-size:18px}
+.d-news[open] summary::before{transform:rotate(90deg)}
+.d-news[open] summary{margin-bottom:10px}
+.d-edit{position:absolute;top:12px;right:56px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:14px;cursor:pointer;z-index:2;opacity:.55;transition:opacity .2s}
+.d-edit:hover,.d-edit:focus{opacity:.9}
 .d-news .ver{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-bottom:12px}
 .d-news .ver:first-of-type{border-left-color:#8b5cf6}
 .d-news .ver b{font-size:14px}
@@ -362,12 +368,12 @@ function fmt(t){ return t ? new Date(t).toLocaleString([], {dateStyle:'medium', 
 function newsOf(g){
   const list = Array.isArray(g.changes) ? g.changes : [];
   if(!list.length) return '';
-  return `<div class="d-news"><h3>What's new</h3>${list.map(c=>`<div class="ver"><b>Version ${esc(c.version)}</b>${c.date?`<span>${esc(new Date(c.date+'T12:00').toLocaleDateString([], {dateStyle:'medium'}))}</span>`:''}
-    <ul>${(c.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  return `<details class="d-news"><summary>What's New</summary>${list.map(c=>`<div class="ver"><b>Version ${esc(c.version)}</b>${c.date?`<span>${esc(new Date(c.date+'T12:00').toLocaleDateString([], {dateStyle:'medium'}))}</span>`:''}
+    <ul>${(c.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')}</details>`;
 }
 function openInfo(id){
   const g = byId(id); if(!g) return;
-  $('#modal').innerHTML = `<button class="close" data-close>✕</button>
+  $('#modal').innerHTML = `<button class="close" data-close>✕</button><button class="d-edit" data-edit="${g.id}" title="Edit">✎</button>
     <div class="d-hero" style="${coverStyle(g)}">${g.cover?'':`<div class="gen">${esc(g.title)}</div>`}</div>
     <div class="d-body">
       <div class="meta">${srcPill(g)}${g.version?`<span class="pill">Version ${esc(g.version)}</span>`:''}${(g.genres||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>
@@ -375,8 +381,6 @@ function openInfo(id){
       <div class="d-acts">
         <button class="primary" data-play="${g.id}">▶ Play</button>
         <button class="ghost" data-fav="${g.id}">${g.favorite?'★ Favorited':'☆ Favorite'}</button>
-        <button class="ghost" data-edit="${g.id}">✎ Edit</button>
-        <button class="danger" data-del="${g.id}">Delete</button>
       </div>
       <p>${esc(g.description||'No description yet.')}</p>
       ${newsOf(g)}
@@ -385,7 +389,6 @@ function openInfo(id){
         <div>Last played<b>${fmt(g.lastPlayed)}</b></div>
         <div>Added<b>${fmt(g.added)}</b></div>
         <div>Opens<b>${(g.openMode||(g.source==='mine'?'embed':'tab'))==='embed'?'Inside Mycros Games':'In a new tab'}</b></div>
-        <div style="grid-column:1/-1">Link<b>${esc(g.url||'None')}</b></div>
       </div>
     </div>`;
   $('#ov').classList.add('open');
