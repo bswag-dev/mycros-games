@@ -77,6 +77,9 @@ main{position:relative;margin-top:-9vh;padding-bottom:60px;z-index:2}
   background-size:cover;background-position:center;transition:transform .22s ease,box-shadow .22s ease;outline:none;overflow:hidden}
 .tile:hover,.tile:focus{transform:scale(1.12);z-index:5;box-shadow:var(--shadow)}
 .tile:focus{box-shadow:0 0 0 3px var(--accent2),var(--shadow)}
+.tile:focus-within{transform:scale(1.12);z-index:5;box-shadow:0 0 0 3px var(--accent2),var(--shadow)}.tile:focus-within .info{opacity:1}
+.tile .info .acts button:focus{outline:3px solid var(--accent2);outline-offset:2px}
+body.pad #modal .d-acts button:focus,body.pad #modal .d-news summary:focus{outline:3px solid var(--accent2);outline-offset:3px}
 .tile .gen{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px;font-weight:800;font-size:22px;line-height:1.05;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
 .tile .info{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,0));color:#fff;opacity:0;transition:opacity .2s}
 .tile:hover .info,.tile:focus .info{opacity:1}
@@ -99,7 +102,7 @@ header .kf:focus,#hero .kf:focus{outline:3px solid var(--accent2);outline-offset
 nav .navheart{display:grid;place-items:center;font-size:17px;padding:2px 0}
 nav .navheart.on .heart{fill:#ff3b5c;stroke:#ff3b5c}
 .tile.soon{cursor:default;opacity:.75}.tile.soon:hover{transform:none;box-shadow:none}.tile.soon .gen{opacity:1!important}
-.tile .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent2)}
+
 .grid{display:flex;flex-wrap:wrap;gap:22px 10px;padding:18px 4vw}
 
 /* empty */
@@ -182,7 +185,8 @@ body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
 .menu{position:absolute;z-index:3;top:52px;right:4vw;background:var(--bg2);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:none;flex-direction:column;min-width:220px;overflow:hidden}
 .menu.open{display:flex}
 .menu button{background:none;border:0;text-align:left;padding:11px 16px;cursor:pointer;font-size:14px}
-.menu button:hover{background:var(--card)}
+.menu button:hover,.menu button:focus{background:var(--card);outline:none}
+body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
 @media (max-width:760px){nav{display:none}.two{grid-template-columns:1fr}.hero-content{bottom:22%}}
 </style>
 </head>
@@ -328,7 +332,6 @@ function tile(g, showBar){
       <div class="acts"><button class="play" data-play="${g.id}" title="Play">▶</button>
       <button data-fav="${g.id}" title="Favorite">${heart(g.favorite)}</button>
       <small>${esc((g.genres||[]).slice(0,2).join(' · '))}</small></div></div>
-    ${showBar&&g.lastPlayed?`<div class="bar" style="width:${Math.min(100,20+g.plays*12)}%"></div>`:''}
   </div>`;
 }
 function row(title, list, opts={}){
@@ -376,9 +379,6 @@ function render(){
     html += row('Favorites', list.filter(g=>g.favorite));
     html += row('Recently Added', newest.slice(0,20));
     html += row('Most Played', most);
-    const genres = {};
-    list.forEach(g => (g.genres||[]).forEach(x => (genres[x] ||= []).push(g)));
-    Object.keys(genres).sort((a,b)=>genres[b].length-genres[a].length).forEach(k => html += row(k, genres[k]));
   }
   main.innerHTML = html;
 }
@@ -420,7 +420,9 @@ function newsOf(g){
 }
 function openInfo(id){
   const g = byId(id); if(!g) return;
-  sfx('select');
+  const wasFav = !!document.activeElement?.matches?.('#modal [data-fav]');
+  if(document.activeElement?.classList?.contains('tile')) lastCard = document.activeElement;
+  if(!wasFav) sfx('select');
   $('#modal').innerHTML = `<button class="close" data-close>✕</button><button class="d-edit" data-edit="${g.id}" title="Edit">✎</button>
     <div class="d-hero" style="${coverStyle(g)}">${g.cover?'':`<div class="gen">${esc(g.title)}</div>`}</div>
     <div class="d-body">
@@ -440,8 +442,17 @@ function openInfo(id){
       </div>
     </div>`;
   $('#ov').classList.add('open');
+  if(document.body.classList.contains('pad')) $(wasFav ? '#modal [data-fav]' : '#modal [data-play]')?.focus();
 }
-function closeModal(){ if($('#ov').classList.contains('open')) sfx('back'); $('#ov').classList.remove('open'); }
+let lastCard = null;
+function closeModal(){
+  if(!$('#ov').classList.contains('open')) return;
+  sfx('back'); $('#ov').classList.remove('open');
+  if(document.body.classList.contains('pad') && lastCard){
+    const c = lastCard.isConnected ? lastCard : document.querySelector(`.tile[data-id="${CSS.escape(lastCard.dataset.id)}"]`);
+    if(c) focusEl(c);
+  }
+}
 
 /* ---------- add / edit ---------- */
 let pendingCover = null;
@@ -501,7 +512,11 @@ document.addEventListener('click', e => {
   const d = t.dataset;
   if(d.play){ e.stopPropagation(); return play(d.play); }
   if(d.info){ e.stopPropagation(); return openInfo(d.info); }
-  if(d.fav){ e.stopPropagation(); const g=byId(d.fav); g.favorite=!g.favorite; save(); render(); if($('#ov').classList.contains('open')) openInfo(g.id); return; }
+  if(d.fav){ e.stopPropagation(); const g=byId(d.fav); g.favorite=!g.favorite; save(); sfx('select');
+    const inTile = !!t.closest('.tile'); render();
+    if($('#ov').classList.contains('open')) openInfo(g.id);
+    else if(inTile && document.body.classList.contains('pad')) document.querySelector(`.tile[data-id="${CSS.escape(g.id)}"] [data-fav]`)?.focus();
+    return; }
   if(d.edit) return openEdit(d.edit);
   if(d.del){ const g=byId(d.del); if(confirm(`Remove "${g.title}"?${g.fromRepo?' This hides it in this browser only. Ask Claude to remove it from the repo for good.':''}`)){ games=games.filter(x=>x!==g); if(g.fromRepo){ const h=JSON.parse(localStorage.getItem(HIDDEN)||'[]'); h.push(g.id); localStorage.setItem(HIDDEN, JSON.stringify(h)); } save(); closeModal(); render(); toast('Removed'); } return; }
   if(d.close !== undefined) return closeModal();
@@ -511,7 +526,8 @@ document.addEventListener('click', e => {
 });
 $('#ov').addEventListener('click', e => { if(e.target.id==='ov') closeModal(); });
 $('#addBtn').onclick = () => { $('#menu').classList.remove('open'); openEdit(); };
-$('#menuBtn').onclick = () => $('#menu').classList.toggle('open');
+function closeMenu(){ if(!$('#menu').classList.contains('open')) return; $('#menu').classList.remove('open'); sfx('back'); focusEl($('#menuBtn')); }
+$('#menuBtn').onclick = () => { const open = $('#menu').classList.toggle('open'); if(open && document.body.classList.contains('pad')) $('#menu button').focus(); };
 $('#nav').onclick = e => { const b=e.target.closest('button'); if(!b) return; view=b.dataset.view; document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b)); window.scrollTo(0,0); render(); };
 $('#q').oninput = e => { query = e.target.value.trim(); render(); };
 addEventListener('scroll', () => $('#hdr').classList.toggle('solid', scrollY > 40));
@@ -543,6 +559,8 @@ $('#helpBtn').onclick = () => {
    <div>Open details<b>Enter / A button</b></div>
    <div>Play focused game<b>P / X button</b></div>
    <div>Close / back<b>Esc / B button</b></div>
+   <div>Card buttons (Play, heart)<b>Y button, then left / right</b></div>
+   <div>Full screen on / off<b>Capture button (Stadia)</b></div>
    <div>Search<b>/ key</b></div>
    <div>Add a game<b>N key</b></div></div>
   <p class="hint" style="margin-top:20px">The shared library is <code>games.json</code> in the repo. Your own games live in <code>games/</code>, one folder each with an <code>index.html</code>, plus optional <code>cover.png</code> and <code>game.json</code>. Play history, favorites and games added with + Add game stay in this browser.</p></form>`;
@@ -576,8 +594,16 @@ $('#padTestBtn').onclick = () => {
 };
 
 /* ---------- full screen ---------- */
-$('#fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; document.documentElement.classList.toggle('fs', on); $('#fsBtn').classList.toggle('on', on); $('#fsBtn').title = on ? 'Exit full screen' : 'Full screen'; });
+function toggleFs(){
+  if(document.fullscreenElement) return document.exitFullscreen();
+  if(innerHeight >= screen.height-2 && innerWidth >= screen.width-2) return toast('Press F11 to leave full screen');
+  const r = document.documentElement.requestFullscreen?.();
+  if(r) r.catch(() => toast('Your browser only allows full screen from a click or key. Press F11 instead.'));
+}
+$('#fsBtn').onclick = toggleFs;
+function updFsClass(){ document.documentElement.classList.toggle('fs', !!document.fullscreenElement || (innerHeight >= screen.height-2 && innerWidth >= screen.width-2)); }
+addEventListener('resize', updFsClass);
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; updFsClass(); $('#fsBtn').classList.toggle('on', on); $('#fsBtn').title = on ? 'Exit full screen' : 'Full screen'; });
 
 /* ---------- keyboard + controller navigation ---------- */
 /* Spatial navigation in lines: top bar, big banner, then each line of game cards */
@@ -636,6 +662,10 @@ document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   if(e.key==='Escape'){ if(typing) document.activeElement.blur(); return back(); }
   if(typing || $('#player').classList.contains('open')) return;
+  if($('#menu').classList.contains('open') && /ArrowUp|ArrowDown/.test(e.key)){
+    e.preventDefault(); const items=[...$('#menu').querySelectorAll('button')], i=items.indexOf(document.activeElement);
+    items[e.key==='ArrowDown' ? Math.min(items.length-1,i+1) : Math.max(0,i-1)].focus(); sfx('move'); return;
+  }
   if($('#ov').classList.contains('open')) return;
   const map = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
   if(map[e.key]){ e.preventDefault(); moveFocus(...map[e.key]); return; }
@@ -667,19 +697,44 @@ function padLoop(){
     // Controllers without the standard layout (Stadia and others over Bluetooth) report the D-pad as one "hat" axis
     const hat = std ? null : hatDir(p.axes);
     const state = { L:b(14)&&std||ax<-.6||hat==='L', R:b(15)&&std||ax>.6||hat==='R', U:b(12)&&std||ay<-.6||hat==='U', D:b(13)&&std||ay>.6||hat==='D',
-      A:b(0), B:b(1), X:std ? b(2) : (b(2)||b(3)), S:std ? b(9) : (b(9)||b(11)) };
+      A:b(0), B:b(1), X:std ? b(2) : (b(2)||b(3)), S:std ? b(9) : (b(9)||b(11)), C:std && b(18), Y:std ? b(3) : b(4) };
     const prev = padPrev[p.index] || {};
     if(Object.values(state).some(Boolean)) document.body.classList.add('pad');
     const hit = k => state[k] && !prev[k];
     const inPlayer = $('#player').classList.contains('open');
-    if(!inPlayer){
+    if(hit('C')) toggleFs();
+    const menuOpen = $('#menu').classList.contains('open');
+    if(!inPlayer && menuOpen){
+      const items = [...$('#menu').querySelectorAll('button')], i = items.indexOf(document.activeElement);
+      if(hit('D')){ sfx('move'); items[Math.min(items.length-1, i+1)].focus(); }
+      if(hit('U')){ sfx('move'); items[Math.max(0, i-1)].focus(); }
+      if(hit('A') && i>=0) items[i].click();
+      if(hit('B')){ closeMenu(); }
+    } else if(!inPlayer){
       if(!$('#ov').classList.contains('open')){
-        if(hit('L')) moveFocus(-1,0); if(hit('R')) moveFocus(1,0); if(hit('U')) moveFocus(0,-1); if(hit('D')) moveFocus(0,1);
-        const f = document.activeElement?.classList.contains('tile') ? document.activeElement.dataset.id : null;
-        if(hit('A')) activateFocused();
-        if(hit('X') && f) play(f);
+        const inCard = document.activeElement?.closest?.('.tile .acts');
+        if(inCard){
+          // on a card's own buttons: left/right between Play and the heart, A presses, B goes back to the card
+          const btns = [...inCard.querySelectorAll('button')], i = btns.indexOf(document.activeElement);
+          if(hit('L') && i>0){ sfx('move'); btns[i-1].focus(); }
+          if(hit('R') && i<btns.length-1){ sfx('move'); btns[i+1].focus(); }
+          if(hit('A')) document.activeElement.click();
+          if(hit('B') || hit('U') || hit('D')){ sfx('back'); focusEl(inCard.closest('.tile')); }
+        } else {
+          if(hit('L')) moveFocus(-1,0); if(hit('R')) moveFocus(1,0); if(hit('U')) moveFocus(0,-1); if(hit('D')) moveFocus(0,1);
+          const f = document.activeElement?.classList.contains('tile') ? document.activeElement.dataset.id : null;
+          if(hit('A')) activateFocused();
+          if(hit('X') && f) play(f);
+          if(hit('Y') && f){ sfx('move'); document.activeElement.querySelector('.acts button')?.focus(); }
+        }
       } else {
-        const pb = $('#modal [data-play]'); if(hit('A') && pb) play(pb.dataset.play);
+        // details: left/right between Play and the heart, down to What's New, A presses, B closes
+        const acts = [...$('#modal').querySelectorAll('.d-acts button')], news = $('#modal .d-news summary');
+        const cur = document.activeElement, i = acts.indexOf(cur);
+        if(hit('L') || hit('R')){ const n = acts[Math.max(0, Math.min(acts.length-1, (i<0?0:i) + (hit('R')?1:-1)))]; if(n && n!==cur){ sfx('move'); n.focus(); } }
+        if(hit('D') && news && cur!==news){ sfx('move'); news.focus(); }
+        if(hit('U') && cur===news){ sfx('move'); acts[0]?.focus(); }
+        if(hit('A')){ if(i>=0 || cur===news) cur.click(); else { const pb = $('#modal [data-play]'); if(pb) play(pb.dataset.play); } }
         if(hit('B')) closeModal();
       }
     }
