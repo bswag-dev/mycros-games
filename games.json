@@ -26,8 +26,16 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.9",
+    "version": "1.10",
     "changes": [
+      {
+        "version": "1.10",
+        "date": "2026-12-19",
+        "notes": [
+          "Inside Mycros Games: no more \"Open full game\" link, and the radio is back",
+          "Click the right stick on a controller to change the radio station"
+        ]
+      },
       {
         "version": "1.9",
         "date": "2026-12-19",
