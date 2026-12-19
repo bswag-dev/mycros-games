@@ -26,8 +26,18 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.7",
+    "version": "1.8",
     "changes": [
+      {
+        "version": "1.8",
+        "date": "2026-12-19",
+        "notes": [
+          "Desi's bomber and sleeves cut slimmer",
+          "Desi's hood is plain grey",
+          "No headphones on Desi",
+          "New portrait for Desi"
+        ]
+      },
       {
         "version": "1.7",
         "date": "2026-12-19",
