@@ -189,6 +189,35 @@ body.xmas .row h2::after{content:" ❄";color:#cfe8ff;font-size:13px;opacity:.6}
 .menu button:hover,.menu button:focus{background:var(--card);outline:none}
 body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
 @media (max-width:760px){nav{display:none}.two{grid-template-columns:1fr}.hero-content{bottom:22%}}
+
+/* profiles + quick menu (Switch style) */
+.pfbtn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.7);color:#fff;font-weight:800;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
+.qm{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+.qm.open{display:flex}
+.qm-box{width:min(1180px,94vw);background:#ebebeb;color:#333;border-radius:18px;padding:26px 34px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:inherit}
+.qm-top{display:flex;align-items:flex-start;justify-content:space-between}
+.qm-profiles{display:flex;gap:16px}
+.qm-av{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;cursor:pointer;color:#555;font-weight:600;font-size:12px;font-family:inherit;padding:0;outline:none}
+.qm-av span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.qm-av.cur span{box-shadow:0 0 0 3px #ebebeb,0 0 0 6px #888}
+.qm-av:focus span,.qm-av:hover span{box-shadow:0 0 0 3px #ebebeb,0 0 0 6px #2ec4c4}
+.qm-clock{font-size:22px;font-weight:600;color:#444}
+.qm-games{display:flex;gap:14px;margin:20px 0 0;overflow-x:auto;padding:10px 8px 40px;scrollbar-width:none}
+.qm-games::-webkit-scrollbar{display:none}
+.qm-g{flex:0 0 auto;width:200px;aspect-ratio:1;border:0;border-radius:4px;background:#ddd center/cover;cursor:pointer;position:relative;outline:none;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.qm-g:focus,.qm-g:hover{box-shadow:0 0 0 4px #ebebeb,0 0 0 8px #2ec4c4}
+.qm-g em{position:absolute;left:0;right:0;bottom:-30px;font-weight:600;font-size:14px;font-style:normal;color:#2a9d9d;text-align:center;opacity:0;white-space:nowrap}
+.qm-g:focus em,.qm-g:hover em{opacity:1}
+.qm-g b{position:absolute;top:8px;left:8px;background:#e60012;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px}
+.qm-btns{display:flex;justify-content:center;gap:18px;margin-top:6px}
+.qm-b{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;outline:none;font-weight:600;font-size:13px;font-family:inherit;color:transparent;width:86px;padding:0}
+.qm-b i{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.qm-b svg{width:26px;height:26px;fill:none;stroke:#555;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qm-b.red i{background:#e60012}.qm-b.red svg{stroke:#fff}
+.qm-b:focus,.qm-b:hover{color:#2a9d9d}
+.qm-b:focus i,.qm-b:hover i{box-shadow:0 0 0 3px #ebebeb,0 0 0 6px #2ec4c4}
+.qm-foot{display:flex;justify-content:flex-end;gap:22px;border-top:1px solid #ccc;margin-top:18px;padding-top:12px;font-size:14px;color:#555}
+.qm-foot b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#555;color:#fff;font-size:12px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -202,6 +231,7 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
   </nav></div>
   <div class="search">🔍<input id="q" placeholder="Search games, genres…" autocomplete="off"></div>
   <div class="hright">
+  <button class="pfbtn" id="pfBtn" title="Profile and quick menu"></button>
   <span class="bt" id="bt" title="No controller connected"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   <button class="fsbtn" id="fsBtn" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
   <button class="iconbtn" id="menuBtn" title="More">⋯</button></div>
@@ -230,12 +260,19 @@ body.pad .menu button:focus{box-shadow:inset 3px 0 0 var(--accent2)}
   <div class="pbar">
     <b id="pTitle"></b>
     <span class="pnote" id="pNote"></span>
+    <button id="pMenu">Quick menu</button>
     <button id="pFull">Fullscreen</button>
     <button id="pTab">Open in new tab</button>
     <button id="pClose">✕ Close</button>
   </div>
   <iframe id="pFrame" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen></iframe>
 </div>
+<div class="qm" id="qm"><div class="qm-box" role="dialog" aria-label="Quick menu">
+  <div class="qm-top"><div class="qm-profiles" id="qmProfiles"></div><div class="qm-clock" id="qmClock"></div></div>
+  <div class="qm-games" id="qmGames"></div>
+  <div class="qm-btns" id="qmBtns"></div>
+  <div class="qm-foot"><span><b>B</b>Back</span><span><b>A</b>OK</span></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <canvas id="snow"></canvas>
 
@@ -246,7 +283,22 @@ const $ = s => document.querySelector(s);
 let games = [];
 let view = 'home', query = '';
 const load = () => { try { games = JSON.parse(localStorage.getItem(KEY)) || []; } catch { games = []; } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(games)); } catch (e) { toast('Storage full. Use smaller cover images or cover URLs.'); } };
+const PROFILES = [{id:'desi',name:'Desi',ini:'D',color:'#2f7cf6'},{id:'desmond',name:'Desmond',ini:'DM',color:'#8e44ec'},{id:'cole',name:'Cole',ini:'C',color:'#22a85a'}];
+let profile = PROFILES.some(x=>x.id===localStorage.getItem('mycros.profile')) ? localStorage.getItem('mycros.profile') : 'desi';
+const statKey = () => 'mycros.stats.' + profile;
+const curProfile = () => PROFILES.find(x=>x.id===profile);
+/* each profile keeps its own favorites, play counts and Continue Playing */
+function applyStats(){
+  const raw = localStorage.getItem(statKey());
+  if(raw === null && profile === 'desi') return; // first run: Desi keeps the history this browser already had
+  let st = {}; try { st = JSON.parse(raw||'{}'); } catch {}
+  games.forEach(g => { const x = st[g.id]||{}; g.plays = x.plays||0; g.lastPlayed = x.lastPlayed||0; g.favorite = !!x.favorite; });
+}
+const save = () => { try {
+  localStorage.setItem(KEY, JSON.stringify(games));
+  const st = {}; games.forEach(g => { if(g.plays||g.lastPlayed||g.favorite) st[g.id] = {plays:g.plays||0, lastPlayed:g.lastPlayed||0, favorite:!!g.favorite}; });
+  localStorage.setItem(statKey(), JSON.stringify(st));
+} catch (e) { toast('Storage full. Use smaller cover images or cover URLs.'); } };
 const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId = id => games.find(g => g.id === id);
@@ -255,7 +307,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('sh
 
 /* sync with games.json in the repo (the shared library). Play history and favorites stay in this browser. */
 const HIDDEN = 'mycros.hidden.v1';
-const META = ['title','url','cover','description','genres','source','openMode','collections','version','changes'];
+const META = ['title','url','cover','description','genres','source','openMode','collections','version','changes','personParam'];
 const repoFields = g => { const o={id:g.id}; META.forEach(k=>{ if(g[k]!==undefined && g[k]!=='' && !(Array.isArray(g[k])&&!g[k].length)) o[k]=g[k]; }); return o; };
 async function scanFolder(manual){
   try{
@@ -394,11 +446,12 @@ function play(id){
   if(mode==='tab'){ window.open(g.url, '_blank', 'noopener'); render(); return; }
   $('#pTitle').textContent = g.title;
   $('#pNote').textContent = /^https?:/i.test(g.url) ? 'Blank screen? The site blocks embedding. Use "Open in new tab".' : '';
-  $('#pFrame').src = g.url;
+  $('#pFrame').src = g.personParam ? g.url + (g.url.includes('?')?'&':'?') + g.personParam + '=' + profile : g.url;
+  $('#player').dataset.id = g.id;
   $('#player').classList.add('open');
   $('#player').dataset.url = g.url;
   closeModal();
-  setTimeout(()=>{ try{ $('#pFrame').focus(); }catch{} }, 300);
+  setTimeout(()=>{ if(!qmOpen()) try{ $('#pFrame').focus(); }catch{} }, 300);
 }
 function closePlayer(){
   $('#player').classList.remove('open'); $('#pFrame').src='about:blank';
@@ -562,6 +615,7 @@ $('#helpBtn').onclick = () => {
    <div>Close / back<b>Esc / B button</b></div>
    <div>Card buttons (Play, heart)<b>Y button, then left / right</b></div>
    <div>Full screen on / off<b>Capture button (Stadia)</b></div>
+   <div>Quick menu (exit, switch game, profiles)<b>Assistant button (Stadia)</b></div>
    <div>Search<b>/ key</b></div>
    <div>Add a game<b>N key</b></div></div>
   <p class="hint" style="margin-top:20px">The shared library is <code>games.json</code> in the repo. Your own games live in <code>games/</code>, one folder each with an <code>index.html</code>, plus optional <code>cover.png</code> and <code>game.json</code>. Play history, favorites and games added with + Add game stay in this browser.</p></form>`;
@@ -611,7 +665,7 @@ document.addEventListener('fullscreenchange', () => { const on = !!document.full
 function navLines(){
   const vis = el => el && el.offsetParent !== null;
   const lines = [];
-  const top = [...document.querySelectorAll('#nav button, #q, #fsBtn, #menuBtn')].filter(vis);
+  const top = [...document.querySelectorAll('#nav button, #q, #pfBtn, #fsBtn, #menuBtn')].filter(vis);
   if(top.length) lines.push(top);
   const heroBtn = $('#hero .primary'); if(vis(heroBtn) && $('#hero').style.display!=='none') lines.push([heroBtn]);
   const byTop = new Map();
@@ -655,6 +709,7 @@ function activateFocused(){
   el.click();
 }
 function back(){
+  if($('#qm').classList.contains('open')) return closeQm();
   if($('#player').classList.contains('open')) return closePlayer();
   if($('#ov').classList.contains('open')) return closeModal();
   $('#menu').classList.remove('open');
@@ -662,7 +717,7 @@ function back(){
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   if(e.key==='Escape'){ if(typing) document.activeElement.blur(); return back(); }
-  if(typing || $('#player').classList.contains('open')) return;
+  if(typing || $('#player').classList.contains('open') || $('#qm').classList.contains('open')) return;
   if($('#menu').classList.contains('open') && /ArrowUp|ArrowDown/.test(e.key)){
     e.preventDefault(); const items=[...$('#menu').querySelectorAll('button')], i=items.indexOf(document.activeElement);
     items[e.key==='ArrowDown' ? Math.min(items.length-1,i+1) : Math.max(0,i-1)].focus(); sfx('move'); return;
@@ -698,12 +753,14 @@ function padLoop(){
     // Controllers without the standard layout (Stadia and others over Bluetooth) report the D-pad as one "hat" axis
     const hat = std ? null : hatDir(p.axes);
     const state = { L:b(14)&&std||ax<-.6||hat==='L', R:b(15)&&std||ax>.6||hat==='R', U:b(12)&&std||ay<-.6||hat==='U', D:b(13)&&std||ay>.6||hat==='D',
-      A:b(0), B:b(1), X:std ? b(2) : (b(2)||b(3)), S:std ? b(9) : (b(9)||b(11)), C:std && b(18), Y:std ? b(3) : b(4) };
+      A:b(0), B:b(1), X:std ? b(2) : (b(2)||b(3)), S:std ? b(9) : (b(9)||b(11)), C:std && b(18), H:std && (b(16)||b(17)), Y:std ? b(3) : b(4) };
     const prev = padPrev[p.index] || {};
     if(Object.values(state).some(Boolean)) document.body.classList.add('pad');
     const hit = k => state[k] && !prev[k];
     const inPlayer = $('#player').classList.contains('open');
     if(hit('C')) toggleFs();
+    if(hit('H')) toggleQm();
+    if($('#qm').classList.contains('open')){ qmPad(hit); if(padTest) padTest(p); padPrev[p.index] = state; continue; }
     const menuOpen = $('#menu').classList.contains('open');
     if(!inPlayer && menuOpen){
       const items = [...$('#menu').querySelectorAll('button')], i = items.indexOf(document.activeElement);
@@ -824,8 +881,99 @@ $('#xmasBtn').onclick = () => setXmas(!document.body.classList.contains('xmas'))
 setXmas(localStorage.getItem('mycros.xmas') !== 'off');
 setSound(soundOn);
 
+/* ---------- quick menu (Assistant button) ---------- */
+const ICON = {
+  exit:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  sound:'<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/>',
+  snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  pad:'<path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14 13h-4l-1.8 2A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3"/>',
+  back:'<path d="M9 6l-6 6 6 6M3 12h18"/>'
+};
+const qmOpen = () => $('#qm').classList.contains('open');
+const inGame = () => $('#player').classList.contains('open');
+function avatar(x){ return `<span style="background:${x.color}">${x.ini}</span>`; }
+function renderPf(){ const x = curProfile(); const b = $('#pfBtn'); b.style.background = x.color; b.textContent = x.ini; b.title = `${x.name} · Quick menu`; }
+function renderQm(){
+  $('#qmProfiles').innerHTML = PROFILES.map(x => `<button class="qm-av${x.id===profile?' cur':''}" data-prof="${x.id}">${avatar(x)}${esc(x.name)}</button>`).join('');
+  const playing = inGame() ? $('#player').dataset.id : null;
+  const list = games.filter(g=>!g.missing).sort((a,b) => (b.id===playing)-(a.id===playing) || (b.lastPlayed||0)-(a.lastPlayed||0));
+  $('#qmGames').innerHTML = list.map(g => `<button class="qm-g" data-qplay="${esc(g.id)}" style="${coverStyle(g)}">${g.id===playing?'<b>Playing</b>':''}<em>${esc(g.title)}</em></button>`).join('');
+  const btn = (k, label, icon, cls='') => `<button class="qm-b ${cls}" data-q="${k}"><i><svg viewBox="0 0 24 24">${ICON[icon]}</svg></i>${label}</button>`;
+  $('#qmBtns').innerHTML = (inGame() ? btn('exit','Exit game','exit','red') : btn('home','Home','home','red'))
+    + btn('full', document.fullscreenElement ? 'Leave full screen' : 'Full screen', 'full')
+    + btn('sound', soundOn ? 'Sounds off' : 'Sounds on', 'sound')
+    + btn('xmas', document.body.classList.contains('xmas') ? 'Christmas off' : 'Christmas on', 'snow')
+    + btn('pad', 'Controller test', 'pad')
+    + btn('close', inGame() ? 'Back to game' : 'Close', 'back');
+  const d = new Date(); $('#qmClock').textContent = d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+}
+let qmReturn = null;
+function openQm(){
+  if(qmOpen()) return;
+  qmReturn = document.activeElement;
+  $('#menu').classList.remove('open');
+  renderQm(); $('#qm').classList.add('open'); sfx('select');
+  const first = $('#qmGames .qm-g') || $('#qmBtns .qm-b'); first.focus(); setTimeout(()=>{ if(qmOpen() && !$('#qm').contains(document.activeElement)) first.focus(); }, 50);
+}
+function closeQm(){
+  if(!qmOpen()) return;
+  $('#qm').classList.remove('open'); sfx('back');
+  if(inGame()) { try{ $('#pFrame').focus(); }catch{} }
+  else if(qmReturn && document.contains(qmReturn) && qmReturn !== document.body) qmReturn.focus();
+}
+function toggleQm(){ qmOpen() ? closeQm() : openQm(); }
+setInterval(() => { if(qmOpen()) $('#qmClock').textContent = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }, 10000);
+function setProfile(id){
+  if(id === profile) return;
+  save();
+  profile = id; localStorage.setItem('mycros.profile', id);
+  applyStats(); renderPf(); render();
+  toast(`Switched to ${curProfile().name}`);
+}
+$('#pfBtn').onclick = openQm;
+$('#pMenu').onclick = openQm;
+$('#qm').addEventListener('click', e => {
+  if(e.target === $('#qm')) return closeQm();
+  const t = e.target.closest('[data-prof],[data-qplay],[data-q]'); if(!t) return;
+  const d = t.dataset;
+  if(d.prof){ setProfile(d.prof); renderQm(); $(`#qmProfiles [data-prof="${d.prof}"]`).focus(); return; }
+  if(d.qplay){ $('#qm').classList.remove('open'); play(d.qplay); return; }
+  const k = d.q;
+  if(k==='exit'){ $('#qm').classList.remove('open'); closePlayer(); return; }
+  if(k==='home'){ $('#qm').classList.remove('open'); view='home'; query=''; $('#q').value=''; render(); scrollTo({top:0}); return; }
+  if(k==='full'){ toggleFs(); setTimeout(()=>{ renderQm(); $('#qmBtns [data-q="full"]').focus(); }, 300); return; }
+  if(k==='sound'){ setSound(!soundOn); renderQm(); $('#qmBtns [data-q="sound"]').focus(); return; }
+  if(k==='xmas'){ setXmas(!document.body.classList.contains('xmas')); renderQm(); $('#qmBtns [data-q="xmas"]').focus(); return; }
+  if(k==='pad'){ $('#qm').classList.remove('open'); if(inGame()) closePlayer(); $('#padTestBtn').click(); return; }
+  if(k==='close') closeQm();
+});
+document.addEventListener('keydown', e => {
+  if(!qmOpen()) return;
+  const map = {ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',Enter:'A'};
+  if(map[e.key]){ e.preventDefault(); qmPad(k => k===map[e.key]); }
+}, true);
+/* D-pad in the quick menu: three lines (profiles, games, buttons) */
+function qmPad(hit){
+  const lines = [[...document.querySelectorAll('#qmProfiles button')], [...document.querySelectorAll('#qmGames button')], [...document.querySelectorAll('#qmBtns button')]].filter(l=>l.length);
+  const cur = document.activeElement;
+  let li = lines.findIndex(l => l.includes(cur)), ii = li>=0 ? lines[li].indexOf(cur) : -1;
+  if(li < 0){ if(hit('L')||hit('R')||hit('U')||hit('D')||hit('A')){ sfx('move'); lines[Math.min(1,lines.length-1)][0].focus(); } if(hit('B')) closeQm(); return; }
+  let t = null;
+  if(hit('L')) t = lines[li][ii-1];
+  if(hit('R')) t = lines[li][ii+1];
+  if(hit('U') && lines[li-1]) t = lines[li-1][Math.min(ii, lines[li-1].length-1)];
+  if(hit('D') && lines[li+1]) t = lines[li+1][Math.min(ii, lines[li+1].length-1)];
+  if(t){ sfx('move'); t.focus(); t.scrollIntoView({block:'nearest', inline:'nearest'}); }
+  if(hit('A')) cur.click();
+  if(hit('B')) closeQm();
+}
+
 /* ---------- start ---------- */
 load();
+applyStats();
+renderPf();
 setTheme(!!localStorage.getItem('mycros.light'));
 render();
 scanFolder(false).then(render);
