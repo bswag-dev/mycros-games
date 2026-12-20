@@ -26,8 +26,16 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.12",
+    "version": "1.13",
     "changes": [
+      {
+        "version": "1.13",
+        "date": "2026-12-20",
+        "notes": [
+          "Star buddies: the galaxy theme's happy stars now float scattered through the game's dusk sky",
+          "A new Stars switch on the pause menu, next to Sky, keeps them or puts them away"
+        ]
+      },
       {
         "version": "1.12",
         "date": "2026-12-20",
