@@ -29,6 +29,20 @@
     "version": "1.14",
     "changes": [
       {
+        "version": "1.17",
+        "date": "2026-12-20",
+        "notes": [
+          "Desmond is playable with his own models: a space ranger suit, a spider suit with his face showing, and the same suit with the mask on.",
+          "Press X, on the keyboard or the controller, to put Desmond's mask on or take it off while you are running, swinging or in the air.",
+          "Desmond now stands 46 inches to Cole's 39.5.",
+          "Cole's version 12 face and body, and his version 13 spider suit with its own mask.",
+          "An Easy and a Hard setting for tag, with nine new Dad lines.",
+          "A Controls panel in the pause menu, with the Stadia controller's buttons beside the keyboard's.",
+          "The loading screen now reads Swingverse Remix, and Dad says hello.",
+          "A bigger pause card, so no button label is cut off."
+        ]
+      },
+      {
         "version": "1.16",
         "date": "2026-12-20",
         "notes": [
