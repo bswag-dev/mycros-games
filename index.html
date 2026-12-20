@@ -972,13 +972,29 @@ function starLoop(t){
   requestAnimationFrame(starLoop);
 }
 const BUDDY_COLORS = ['#ffd84a','#4ad8ff','#ff6fd8','#7dff7a','#ff9a3c','#b98bff','#ff5a6e','#6fa8ff'];
+let buddyN = 0;
 function buddySvg(c){
-  // an original chubby five-point star with a face
-  const pts = []; for(let i=0;i<10;i++){ const r = i%2 ? 22 : 46, a = -Math.PI/2 + i*Math.PI/5; pts.push((50+r*Math.cos(a)).toFixed(1)+','+(54+r*Math.sin(a)).toFixed(1)); }
-  return `<svg viewBox="0 0 100 100"><defs><radialGradient id="g${c.slice(1)}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs>
-    <polygon points="${pts.join(' ')}" fill="url(#g${c.slice(1)})" stroke="${c}" stroke-width="14" stroke-linejoin="round"/>
-    <ellipse class="eye" cx="41" cy="52" rx="3.4" ry="5" fill="#1b1030"/><ellipse class="eye" cx="59" cy="52" rx="3.4" ry="5" fill="#1b1030"/>
-    <path d="M45 62 q5 4 10 0" stroke="#1b1030" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+  // an original puffy five-point star with soft rounded tips and a happy face
+  const id = 'bg' + (buddyN++), pts = [], rot = (Math.random()-.5)*.5;
+  for(let i=0;i<10;i++){
+    const tip = i%2 === 0, r = tip ? 41 + Math.random()*6 : 30 + Math.random()*3, ang = -Math.PI/2 + rot + i*Math.PI/5 + (tip ? (Math.random()-.5)*.18 : 0);
+    pts.push([50 + r*Math.cos(ang), 54 + r*Math.sin(ang)]);
+  }
+  // smooth closed curve through the points (Catmull-Rom), so tips are round and the body is plump
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<10;i++){
+    const p0 = pts[(i+9)%10], p1 = pts[i], p2 = pts[(i+1)%10], p3 = pts[(i+2)%10], k = .17;
+    d += ` C${(p1[0]+(p2[0]-p0[0])*k).toFixed(1)},${(p1[1]+(p2[1]-p0[1])*k).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])*k).toFixed(1)},${(p2[1]-(p3[1]-p1[1])*k).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  const mood = Math.random(), ey = 49 + Math.random()*3, gap = 9.5 + Math.random()*2;
+  const mouth = mood < .6
+    ? `<path d="M${50-8.5} ${ey+10} Q50 ${ey+25} ${50+8.5} ${ey+10} Z" fill="#5a1020"/><path d="M${50-5} ${ey+17.5} Q50 ${ey+13.5} ${50+5} ${ey+17.5} Q50 ${ey+21.5} ${50-5} ${ey+17.5}Z" fill="#ff8fa3"/>`
+    : mood < .85 ? `<path d="M${50-7} ${ey+11} Q50 ${ey+18} ${50+7} ${ey+11}" stroke="#3a0d1c" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="50" cy="${ey+13}" rx="4" ry="4.8" fill="#5a1020"/>`;
+  const eye = x => `<g class="eye"><ellipse cx="${x}" cy="${ey}" rx="4.6" ry="6.6" fill="#22101c"/><circle cx="${x+1.1}" cy="${ey-2}" r="1.6" fill="#fff" opacity=".85"/></g>`;
+  return `<svg viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx="48%" cy="46%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".28" stop-color="${c}" stop-opacity=".95"/><stop offset=".8" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
+    <path d="${d}" fill="${c}"/><path d="${d}" fill="url(#${id})"/>
+    ${eye(50-gap)}${eye(50+gap)}${mouth}</svg>`;
 }
 function moveBuddy(b){
   const s = parseFloat(b.style.getPropertyValue('--s'));
