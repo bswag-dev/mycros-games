@@ -26,8 +26,10 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.13",
+    "version": "1.14",
     "changes": [
+      "1.14: Tag mode! Pick Cole or Desmond, hit Play Tag on the pause menu, and chase Daddy: he dives, swings and runs away, teasing you in his own voice, until you catch him.",
+      "1.14: The course arrow and distance tag now point at Desi during tag, so you always know where he went.",
       {
         "version": "1.13",
         "date": "2026-12-20",
