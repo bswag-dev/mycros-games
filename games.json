@@ -26,8 +26,17 @@
       "Mycroverse"
     ],
     "cover": "covers/swingverse-remixed.jpg",
-    "version": "1.11",
+    "version": "1.12",
     "changes": [
+      {
+        "version": "1.12",
+        "date": "2026-12-20",
+        "notes": [
+          "Cole is now his full 3D model from the character studio, with the Cinematic look; the drawn Cole steps in if it can't load",
+          "Desi speaks: recorded voice lines on jumps, web grips, swings, falls, landings, the summit, races, records and the radio",
+          "Plays nicer inside Mycros Games: the game's music starts off so Apple Music plays alone, and the controller is ignored while the Quick menu is open"
+        ]
+      },
       {
         "version": "1.11",
         "date": "2026-12-19",
