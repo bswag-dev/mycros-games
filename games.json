@@ -29,6 +29,14 @@
     "version": "1.14",
     "changes": [
       {
+        "version": "1.16",
+        "date": "2026-12-20",
+        "notes": [
+          "Daddy knows Desmond's names too: You got this Desmond, I'm over here Bubba Bubba, Get over here Bubby, and Come get Daddy Damin",
+          "The lumas greet Desmond by name when he finds them, cheer Nice moves Desmond, and spot Daddy for him in tag: There he is, Bubba, Bubba!"
+        ]
+      },
+      {
         "version": "1.15",
         "date": "2026-12-20",
         "notes": [
