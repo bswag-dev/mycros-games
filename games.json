@@ -29,6 +29,18 @@
     "version": "1.14",
     "changes": [
       {
+        "version": "1.18",
+        "date": "2026-12-20",
+        "notes": [
+          "Tag is now a three-way chase: whoever you pick chases, and the other two of us run.",
+          "Everyone starts on the roof together and a 3, 2, 1 countdown holds the runners there until GO.",
+          "Each runner has their own arrow, distance and score, in their own colour.",
+          "Press T to start or stop a round without opening the menu; the pause button now reads Stop Tag while one is running.",
+          "Fixed the tag difficulty in the pause menu always reading Easy, even when it was set to Hard.",
+          "Desmond and Cole run quiet for now. Their voices are being recorded."
+        ]
+      },
+      {
         "version": "1.17",
         "date": "2026-12-20",
         "notes": [
